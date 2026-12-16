@@ -3,8 +3,8 @@ name: pracmo-companion
 description: "查询练成 App 的甲程目标、当前与关注阶段、近期进展和待续练习。把 B 站视频、公开网页、资料或对话收集成私人见闻集与见闻，也可创建练习册、练习、行动和清单，更新私人对象的封面与投稿资料。用户说练成搭子、甲程学到哪、搜素材或链接存成见闻集、在练成里出题、加行动或清单时使用。"
 metadata:
   author: evertrain
-  version: "0.2.14"
-  cli_min_version: "0.1.14"
+  version: "0.2.15"
+  cli_min_version: "0.1.15"
 ---
 
 # 练成搭子
@@ -13,7 +13,7 @@ metadata:
 
 ## 连接与选择甲程
 
-先运行 `pracmocli version`，本 Skill 需要 CLI 0.1.14 或更新版本。缺少 CLI 或版本较低时按[授权与甲程读取](references/track-reading.md)更新。公开版只连接练成国内生产 API `https://apis.pracmo.com/open/v1`。认证、读取、写入与回读均将该地址显式传给 CLI，避免宿主覆盖。凭证由每位用户在自己的宿主授权。
+先运行 `pracmocli version`，本 Skill 需要 CLI 0.1.15 或更新版本。缺少 CLI 或版本较低时按[授权与甲程读取](references/track-reading.md)更新。公开版只连接练成国内生产 API `https://apis.pracmo.com/open/v1`。认证、读取、写入与回读均将该地址显式传给 CLI，避免宿主覆盖。凭证由每位用户在自己的宿主授权。
 
 按[授权与甲程读取](references/track-reading.md)确定宿主本身的稳定 `AGENT_ID`，后续读取、上传、提交与回读均使用同一个标识。
 
@@ -55,7 +55,7 @@ pracmocli --env prod --base https://apis.pracmo.com/open/v1 --agent "$AGENT_ID" 
 
 创建并保存**私有**练习册、行动、清单或具名见闻集时，按[投稿预填资料](references/publication-metadata.md)预检并随同一请求写入适合谁、分类、标签，创建后回读；不等公开投稿才补。分类从同一环境的当期目录选；取不到有效分类时照预填指南处理，不伪造。封面可选。用户明确要求生图且当前环境有能力时优先生图；其余模板优先，但 Agent 可按内容[自由设计](references/practice-cover.md#自由设计不需要模板-id)。封面统一压缩、预览，经用户授权后用 CLI 上传并回读。
 
-**B 站见闻的提交门槛：** 自主选材只收录点赞数严格大于 1000 的视频，同时记录收藏数。逐条核实同一视频的真实 UP 主显示名和原站 HTTPS 封面，并写入 `sourceMetadata.author` 与 `sourceMetadata.coverUrl`。任一字段缺失或无法核实，暂不提交该条。优先用 `pracmocli explores subtitles` 读取同一分 P 的原站字幕。有可读且可保存的完整字幕时，按[字幕正文规则](references/explore/workflow.md#读取-b-站字幕并生成正文块)将正文逐字写入视频下方的文字块，最多 50,000 个 Unicode 字符。完整合集整体通过精选检查时，用同一 UP 主的上传版本按原讲次收录。单条和批量收录均适用。
+**B 站见闻的提交门槛：** 自主选材只收录点赞数严格大于 1000 的视频，同时记录收藏数。核对同一 BV 的真实 UP 主，写入 `sourceMetadata.author`。有已核实的原站 HTTPS 封面时写入 `sourceMetadata.coverUrl`。正式收录用 `explores add --require-cover`，允许复用同一 BV 已托管的封面。作者无法核实或 CLI 无法取得托管封面时，暂不提交该条。优先用 `pracmocli explores subtitles` 读取同一分 P 的原站字幕。有可读且可保存的完整字幕时，按[字幕正文规则](references/explore/workflow.md#读取-b-站字幕并生成正文块)将正文逐字写入视频下方的文字块，最多 50,000 个 Unicode 字符。完整合集整体通过精选检查时，用同一 UP 主的上传版本按原讲次收录。单条和批量收录均适用。
 
 1. 查询、建议与草案只读。创建练习册、上传图片、准备资料或正式提交均须有相应的实际创建授权。
 2. 用户明确要求创建，且内容范围、归属与容器均明确时，可直接执行。出现歧义、换甲程或扩大写入范围时，确认变化部分。先完成模块的来源核对、本地校验与图片审阅，再执行获授权的上传和提交。

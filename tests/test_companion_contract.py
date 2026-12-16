@@ -121,8 +121,8 @@ class CompanionContract(unittest.TestCase):
         readme = (SKILL.parents[1] / "README.md").read_text(encoding="utf-8")
         minimum = re.search(r'(?m)^  cli_min_version: "(\d+\.\d+\.\d+)"$', entry)
         self.assertIsNotNone(minimum)
-        self.assertGreaterEqual(tuple(map(int, minimum[1].split("."))), (0, 1, 14),
-                                "extended checklists and follow plans require the new local validator")
+        self.assertGreaterEqual(tuple(map(int, minimum[1].split("."))), (0, 1, 15),
+                                "hosted source covers require the new CLI")
         self.assertIn(f"CLI {minimum[1]} 或更新版本", entry)
         self.assertIn(f"最低 CLI 版本为 {minimum[1]}。", track)
         self.assertIn(f"CLI {minimum[1]} 或更新版本", readme)
@@ -184,7 +184,7 @@ class CompanionContract(unittest.TestCase):
             for field in ("sourceMetadata.author", "sourceMetadata.coverUrl"):
                 self.assertIn(field, body)
         workflow = (reference / "workflow.md").read_text(encoding="utf-8")
-        for behavior in ("待补资料", "不提交", "不阻塞其余合格条目", "缺字幕本身不阻断",
+        for behavior in ("--require-cover", "coverStatuses", "reused", "uploaded", "待补资料", "不提交", "不阻塞其余合格条目", "缺字幕本身不阻断",
                          "config.uploaderName", "config.coverUrl", "待验证的展示"):
             self.assertIn(behavior, workflow)
         curation = (reference / "curation.md").read_text(encoding="utf-8")

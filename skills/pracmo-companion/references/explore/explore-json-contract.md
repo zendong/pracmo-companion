@@ -47,7 +47,7 @@ Skill 保存本类型的新私有练法时，按[投稿预填资料](../publicat
 
 - `collectionId` 必填。接受查询所得 ID，系统默认集也接受显式 `default`。回执中的 `collectionId` 为实际保存位置。
 - 来源类型为 `webpage` 或 `video`，URL 必须使用 HTTPS。可选 `canonicalUrl` 必须与来源平台匹配。B 站规范链接须保留实际 BV 号和分 P。服务器清除统计参数并保留业务参数及定位。
-- `explore.title` 可覆盖见闻标题，最多 255 字，`userNote` 最多 20,000 字。其他来源的简介、作者、发布日期和封面按已核实的信息填写。**B 站视频的 `sourceMetadata.author`（UP 主显示名）和 `sourceMetadata.coverUrl`（同一 BV 的可访问原站 HTTPS 封面）是本 Skill 的必填要求**，即使 API 通用 schema 允许缺省。服务端在嵌入可用时将它们映射到 `config.uploaderName` 和 `config.coverUrl`；封面同时用于见闻列表。
+- `explore.title` 可覆盖见闻标题，最多 255 字，`userNote` 最多 20,000 字。其他来源的简介、作者、发布日期和封面按已核实的信息填写。**B 站视频必须核实 `sourceMetadata.author`（UP 主显示名）和同一 BV 的封面**。将可用的原站 HTTPS 图片填入 `sourceMetadata.coverUrl`，最长 4096 字节。没有可用候选时省略该字段，由 CLI 在正式 `explores add --require-cover` 时查询同一 BV 已托管的封面。未命中且无法转存时不创建。服务端在嵌入可用时将它们映射到 `config.uploaderName` 和 `config.coverUrl`；封面同时用于见闻列表。
 - `materialRef` 可以省略。提供时用当前账号自有的资料 ID（十进制字符串）和固定版本 ID。资料版本的来源 URL 必须与见闻采用的规范化 URL 一致。
 - 服务器按来源、介绍、可选资料引用、可选备注排序。来源模式直接使用 `sourceMetadata` 计算介绍和封面。
 
@@ -107,7 +107,7 @@ Skill 保存本类型的新私有练法时，按[投稿预填资料](../publicat
 | `text` | `text` 使用 Markdown，适合独立解释、示例、观察提示。 |
 | `link` | `url`、可选 `title`、`caption`。链接原站或更多读物。 |
 | `image` | `url` 指向可直接读取的 HTTPS 图像，可选 `caption`。有外部图片时说明作者及许可。 |
-| `video_embed` | 收录单个视频优先使用来源导入。手工卡片只嵌入服务端允许且已核实身份的视频，使用 `url`、可选 `title`、`caption`、`durationSeconds` 和受支持的 `config`。B 站手工嵌入仍必须提供可核实的 `config.uploaderName` 和 `config.coverUrl`。 |
+| `video_embed` | 收录单个视频优先使用来源导入。手工卡片只嵌入服务端允许且已核实身份的视频，使用 `url`、可选 `title`、`caption`、`durationSeconds` 和受支持的 `config`。B 站手工嵌入必须提供可核实的 `config.uploaderName`，候选封面放在 `config.coverUrl`，同样支持命中已有封面。 |
 | `reference` | `refType: "material"`、`refId` 为真实资料 ID 字符串、`revisionId` 为已回读的固定版本。文件须先通过宿主支持的资料入口保存。 |
 
 用不同块承载不同信息。单条外部来源采用 `source_import`，让服务端统一组装；多源比较或手工观察卡采用 `authored`，按阅读顺序摆放。

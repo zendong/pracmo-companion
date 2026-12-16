@@ -41,9 +41,11 @@ pracmocli --env prod --base https://apis.pracmo.com/open/v1 --agent "$AGENT_ID" 
 
 自主选材须核实原站 BV 点赞数严格大于 1000。练成 CLI 返回时检查 `passesMinLikes: true`，并记录 `stats.likes`、`stats.favorites` 和 `checkedAt`。CLI 未取得数据时，按[公开检索回退](retrieval-tools.md)读同一 BV 的公开详情，并记录原站数据及实际核对时间。缺少可核实的数字按未知处理。
 
-- 单条或批量提交的每条 B 站视频都要从原站公开视频详情核对真实 UP 主显示名和原站封面，须对应同一 BV。核对真实标题、规范 URL 和分 P；下载、登录受限等情况不要绕过。封面须为可访问的 HTTPS 原站图，不用搜索缩略图、占位图或其他视频封面，不用 UID 或猜测代替 UP 主。
-- 在最终 `source_import` JSON 中逐条检查 `sourceMetadata.author` 和 `sourceMetadata.coverUrl` 非空且已核实。CLI 的 `--dry-run` 通过不代表已满足这一门槛。手工多源见闻内的 B 站视频块也必须写入 `config.uploaderName` 和 `config.coverUrl`，不能改成裸链接或把字段只写进正文来跳过。
-- 缺作者、缺封面或身份对不上：该条标为「待补资料」，不提交，不依赖 App 补查；不阻塞其余合格条目。只有用户委托选材时，才可在原范围内换为资料完整的候选。用户指定的原视频不擅自替换；无合格条目时不建空集。缺字幕本身不阻断，省略未核实的正文和时间点。
+- 单条或批量提交的每条 B 站视频都要从原站公开视频详情核对真实 UP 主显示名和可取得的原站封面，须对应同一 BV。核对真实标题、规范 URL 和分 P；下载、登录受限等情况不要绕过。封面须为可访问的 HTTPS 原站图，不用搜索缩略图、占位图或其他视频封面，不用 UID 或猜测代替 UP 主。
+- 在最终 `source_import` JSON 中写入已核实的 `sourceMetadata.author`，将可取得的原站 HTTPS 候选填入 `sourceMetadata.coverUrl`。手工多源使用视频块的 `config.uploaderName` 和 `config.coverUrl`，不能用裸链接绕过检查。
+- B 站正式收录用 `explores add` 加 `--require-cover`。CLI 按作品先查自己的公开存储，命中可省略原图。缺图时 CLI 在本机下载、压缩并直传，无需宿主搬运图片。多视频严格模式逐块要求托管成功。只用可公开的来源图，排除私人、带授权签名或需要登录的图片。`--dry-run` 离线校验，无法判断远端命中。
+- 新提交结果的 `coverStatuses` 按来源顺序返回 `reused` 或 `uploaded`。普通非严格提交还可能返回 `fallback`（原图链接）或 `missing`（无图）。已成功的请求直接回读原见闻，核对见闻 ID 和 `coverUrl`，不重复创建。
+- 缺作者、未取得托管封面或身份对不上时，该条标为「待补资料」，不提交，不依赖 App 补查；不阻塞其余合格条目。只有用户委托选材时，才可在原范围内换为资料完整的候选。用户指定的原视频不擅自替换；无合格条目时不建空集。缺字幕本身不阻断，省略未核实的正文和时间点。
 - 回读先核对真实见闻 ID 和原站 URL。有可用的 App 详情或界面时，检查 `config.coverUrl`、`config.uploaderName`、学习所需分 P，以及列表实际封面。如果实际以外链保存，用自然语言说明。`explores get` 未返回播放器配置时，用自然语言说明待验证的展示效果，不重复创建。
 
 ## 准备资料和见闻草案
@@ -76,8 +78,8 @@ pracmocli --env prod --base https://apis.pracmo.com/open/v1 --agent "$AGENT_ID" 
 有可读字幕的单视频见闻在预检和实际保存时均加 `--require-source-body`。该选项会在正文为空时停止提交。
 
 ```bash
-pracmocli --env prod --base https://apis.pracmo.com/open/v1 --agent "$AGENT_ID" explores add "$TRACK_ID" "$DRAFT_DIR/explore.json" --require-source-body --dry-run
-pracmocli --env prod --base https://apis.pracmo.com/open/v1 --agent "$AGENT_ID" explores add "$TRACK_ID" "$DRAFT_DIR/explore.json" --require-source-body
+pracmocli --env prod --base https://apis.pracmo.com/open/v1 --agent "$AGENT_ID" explores add "$TRACK_ID" "$DRAFT_DIR/explore.json" --require-source-body --require-cover --dry-run
+pracmocli --env prod --base https://apis.pracmo.com/open/v1 --agent "$AGENT_ID" explores add "$TRACK_ID" "$DRAFT_DIR/explore.json" --require-source-body --require-cover
 ```
 
 元数据或字幕读取失败时，按[公开检索回退](retrieval-tools.md)启用 Agent Reach，保留已经核实的字段。回退取得的字幕须能证明对应同一讲次和分 P，完整、可保存，才按实际取得的原文保存和回读。用同讲次的可靠公开版本时，把字幕来源另记在备注中，主视频维持选定合集的原分 P。字幕缺失、受限、读取失败、`truncated: true` 或缺少全文使用权限时，记下仍存在的实际缺口。有完整字幕要求而仍无法取得时，记为待补，不能把截断文本、提炼或原站介绍登记为完整字幕。
@@ -96,6 +98,8 @@ pracmocli --env prod --base https://apis.pracmo.com/open/v1 --agent "$AGENT_ID" 
 结果未知或版本冲突时先回读。回读文字与保存前已核实的字幕正文逐字相同即可确认成功。若原文有并发修改，按新版本重新核对改动后再提交。保留原见闻 ID、视频、其他内容块及所在见闻集。
 
 ## 提交、回读和恢复
+
+以下为通用命令。B 站见闻在两条 `explores add` 命令末尾都加 `--require-cover`，完整字幕同时加 `--require-source-body`。
 
 按[请求合同](explore-json-contract.md)准备每一条 `explore.json`。每条内容使用独立且稳定的请求 ID，保存最终准备提交的 JSON。用户只要草案时到本地校验为止。CLI 可在本地检查目的地、来源字段、分 P、块和固定版引用的形状。实际提交时由服务端核对归属与具体资源。
 
