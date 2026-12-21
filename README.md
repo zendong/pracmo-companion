@@ -8,7 +8,7 @@
 原国内三个专项入口由搭子统一承接；原海外三个 Skill 已移除。海外账号与国内账号不互通，不要用搭子的国内授权替代海外授权。
 
 ```bash
-npx skills add https://github.com/zendong/skills --skill pracmo-companion
+npx skills add https://github.com/zendong/pracmo-companion --skill pracmo-companion
 ```
 
 练成搭子通过 `pracmocli` 完成认证、读取甲程和练习册、创建内容与图片流水线
