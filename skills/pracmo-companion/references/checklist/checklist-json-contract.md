@@ -10,13 +10,20 @@ Skill 保存本类型的新私有练法时，按[投稿预填资料](../publicat
 
 `checklist.items` 至少包含一个清单项。每项必填 `title`（最多 255 个字符，同一清单内须唯一），可选 `isRequired`、`groupTitle`、`groupOrder`、`sortOrder`、`blocks`。未提供 `sortOrder` 时，服务端按输入顺序以 1000 为间隔补全。
 
-每项最多 8 个 block。每个 block 使用 `{"blockType":"text","payload":{"text":"核对标准"}}` 这样的结构。文本、图片地址和链接字段放在 `payload` 对象内。`blockType` 只允许三种：
+每项最多 8 个 block。每个 block 使用 `{"blockType":"text","payload":{"text":"核对标准"}}` 这样的结构。文本、图片地址和链接字段放在 `payload` 对象内。支持下列四种 `blockType`。
 
 | blockType | payload 必填 | 说明 |
 |-----------|--------------|------|
 | `text` | `text`（不超过 2000 个字符） | 判断标准或口径说明 |
 | `image` | `url` | 创作阶段为 `asset://<assetId>`，最终请求必须是带 host 的绝对 HTTPS URL；可选 `caption`（不超过 200 个字符） |
+| `model_3d` | `title`、`config.assetVersionId` | 标题 1 至 80 字，说明 `caption` 最多 200 字，禁止附带密钥或地址 |
 | `link` | `url` | 必须是带 host 的绝对 HTTPS URL；可选 `title`（不超过 200 个字符） |
+
+私人清单的模型先按[私人模型](../explore/workflow.md#私人模型)登记，按原顺序放入对应核对项的 `blocks`。仅使用版本回执，不写入图片清单。含模型的清单禁止分享或投稿。
+
+```json
+{"blockType":"model_3d","payload":{"title":"机械键盘","config":{"assetVersionId":"VERSION_FROM_RECEIPT"}}}
+```
 
 `image` 的 payload **不得**携带 `privateObjectId`：开放 API 无法建立私有对象绑定，图片一律走最终化后的 HTTPS 地址。
 

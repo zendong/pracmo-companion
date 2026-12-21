@@ -126,3 +126,24 @@ pracmocli --env prod --base https://apis.pracmo.com/open/v1 --agent "$AGENT_ID" 
 ```
 
 响应有 `nextCursor` 时按同一见闻用 `--cursor "$NEXT_CURSOR"` 继续查询。核对服务端提供的真实题数、进行中或已完成状态，有合适内容时给出已有练习。查不到合适配套时，用户明确要求补题后再执行[练习流程](../exercise/workflow.md)，使用本见闻的最新 `sourceFingerprint`。正文取不到时说明证据缺口。
+
+## 私人模型
+
+仅用于用户明确要求提交到自己账号的私人见闻、跟练或清单。含模型的内容禁止分享或投稿。跟练与清单沿用各自的甲程和写入确认流程，使用下方同一条命令登记模型。拿到版本回执后分别按[跟练格式](../action/action-json-contract.md)或[清单格式](../checklist/checklist-json-contract.md)组装，不需要创建见闻或见闻集。只有写入见闻时才执行下方的见闻创建流程。
+
+写入见闻时沿用上面的授权、甲程选择、见闻集列表和写入确认规则。先确认目标集可写、允许公开预览图，且无意分享或公开投稿。含模型的集合无法公开。用户没有指定归属且存在多个候选时询问，禁止擅建甲程或改投默认集。
+
+使用同一台机器上的已打包目录 `MODEL_DIR`，其中包含 `model.pm3d` 和 `poster.jpg`。CLI 自行读取本机受保护的密钥记录。不要打印、转贴、让用户在聊天提供密钥，或把密钥放进命令行、草稿、附件和公共存储。只有原始 GLB、HTML、下载链接、缺密钥或无权限时停止，说明缺少的条件。禁止改传明文或改用普通链接。
+
+```bash
+pracmocli --env prod --base https://apis.pracmo.com/open/v1 --agent "$AGENT_ID" explores upload-model "$TRACK_ID" "$MODEL_DIR" --dry-run
+pracmocli --env prod --base https://apis.pracmo.com/open/v1 --agent "$AGENT_ID" explores upload-model "$TRACK_ID" "$MODEL_DIR"
+```
+
+核对正式回执和预检的 `assetVersionId`、`sizeBytes` 完全一致。上传结果未知只重试同一包。登记成功还没有创建见闻。用同一账号、同一甲程、已确认的 `collectionId`，按[请求合同](explore-json-contract.md)构造 `authored` 草稿，按阅读顺序放观察提示及以下块。替换占位符。
+
+```json
+{"type":"model_3d","title":"机械键盘","config":{"assetVersionId":"VERSION_FROM_RECEIPT"}}
+```
+
+执行本页通用的 `explores add` 预检和正式写入，保留稳定的 `clientRequestId`。结果不明时先用 `explores lookup`，再用 `explores get` 验证账号下的目标甲程、集、见闻、块顺序、类型、块顶层 `assetVersionId` 和 `availability=ok`。只在回读一致后向本人返回 App 私人详情入口。没有打开 App 下载和交互的证据时只报告已保存。禁止生成分享链接、公开副本或转发模型文件。

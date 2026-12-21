@@ -42,6 +42,12 @@ done
 
 `followPlan.levels` 至少有 1 个练阶。Server 按提交时的账号权益校验每份计划的上限，非会员最多 30 阶，有效会员最多 300 阶。若返回 `data.reason=follow_level_count`，以 `data.limit` 为准。`membershipUpgradeHelps` 为 `true` 时，告知用户开通会员后的上限 `membershipLimit`，或请用户确认如何缩减计划。
 
+私人跟练的 3D 模型先按[私人模型](../explore/workflow.md#私人模型)核对授权与登记回执。模型块写在对应练阶的 `contentBlocks` 中。仅填写回执中的版本、1 至 80 字的标题及可选说明，说明最多 500 字。模型不写入图片清单，不得携带密钥或下载地址。含模型的行动禁止分享或投稿。
+
+```json
+{"blockType":"model_3d","config":{"assetVersionId":"VERSION_FROM_RECEIPT","_content":{"title":"机械键盘"}}}
+```
+
 每个练阶包含 1–20 个 `contentBlocks`。文字 block 使用非空 `textContent`。图片 block 使用 `blockType=image`、非空 `caption` 和 `mediaUrl`。创作阶段 `mediaUrl` 为 `asset://<assetId>`，最终请求必须是带 host 的绝对 HTTPS URL。每份计划最多 30 个 `followPlan.checkpoints`，用从 0 开始的 `levelIndex` 指向练阶，每个练阶最多一个检查点。
 
 图片内部来源和审阅信息保存在独立 `pracmo-action-images@v1` manifest，不发送给 Server。最终 action JSON 禁止 `assetId`、manifest、`asset://`、`file://`、data URL 或本地路径。

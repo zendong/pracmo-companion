@@ -1,10 +1,10 @@
 ---
 name: pracmo-companion
-description: "查询练成 App 的甲程目标、当前与关注阶段、近期进展和待续练习。把 B 站视频、公开网页、资料或对话收集成私人见闻集与见闻，也可创建练习册、练习、行动和清单，更新私人对象的封面与投稿资料。用户说练成搭子、甲程学到哪、搜素材或链接存成见闻集、在练成里出题、加行动或清单时使用。"
+description: "查询练成 App 的甲程目标、当前与关注阶段、近期进展和待续练习。把 B 站视频、公开网页、3D 模型包、资料或对话收集成私人见闻集与见闻，也可创建练习册、练习、行动和清单，更新私人对象的封面与投稿资料。用户说练成搭子、甲程学到哪、搜素材或链接存成见闻集、在练成里出题、加行动或清单时使用。"
 metadata:
   author: evertrain
-  version: "0.2.15"
-  cli_min_version: "0.1.15"
+  version: "0.2.16"
+  cli_min_version: "0.1.16"
 ---
 
 # 练成搭子
@@ -13,7 +13,7 @@ metadata:
 
 ## 连接与选择甲程
 
-先运行 `pracmocli version`，本 Skill 需要 CLI 0.1.15 或更新版本。缺少 CLI 或版本较低时按[授权与甲程读取](references/track-reading.md)更新。公开版只连接练成国内生产 API `https://apis.pracmo.com/open/v1`。认证、读取、写入与回读均将该地址显式传给 CLI，避免宿主覆盖。凭证由每位用户在自己的宿主授权。
+先运行 `pracmocli version`，本 Skill 需要 CLI 0.1.16 或更新版本。缺少 CLI 或版本较低时按[授权与甲程读取](references/track-reading.md)更新。公开版只连接练成国内生产 API `https://apis.pracmo.com/open/v1`。认证、读取、写入与回读均将该地址显式传给 CLI，避免宿主覆盖。凭证由每位用户在自己的宿主授权。
 
 按[授权与甲程读取](references/track-reading.md)确定宿主本身的稳定 `AGENT_ID`，后续读取、上传、提交与回读均使用同一个标识。
 
@@ -44,6 +44,7 @@ pracmocli --env prod --base https://apis.pracmo.com/open/v1 --agent "$AGENT_ID" 
 | 做一次或持续执行的行动，包括小璞准备、轻阅读、快问答、跟练 | 读[行动](references/action/workflow.md)，明确完成标准、时间安排和内容形式。 |
 | 在特定时刻核对关键项 | 读[清单](references/checklist/workflow.md)，生成判断句和必要的分组、必核项。 |
 | 检索 B 站等平台素材，按主题做成具名见闻集 | 读[专题采集](references/explore/curation.md)，先核对甲程目的、已有内容及原站证据，然后按项保存、回读并核对成员。 |
+| 上传 3D 模型并加入私人见闻、跟练或清单 | 读[私人模型](references/explore/workflow.md#私人模型)。使用授权账号、已打包的 PM3D 和可公开的预览图。禁止分享和公开投稿。 |
 | 整理一条知识、观察或来源为见闻 | 读[见闻与来源](references/explore/workflow.md)，查询目标甲程的见闻集。按用户要求复用原见闻、移动到指定集，或追加带真实来源的私人见闻。正文可独立保存为固定版本资料。按回执回读和恢复。 |
 | 给已有见闻补完整字幕 | 先回读原见闻的 ID、版本、BV 和分 P，再按[补写字幕正文](references/explore/workflow.md#补写已有见闻的字幕正文)操作。 |
 | 为已有练习册、行动、清单或见闻集换封面，或修改投稿资料 | 先按[更新已有对象](references/publication-metadata.md#更新已有对象)回读目标；新封面交给[练场封面模块](references/practice-cover.md)。 |
