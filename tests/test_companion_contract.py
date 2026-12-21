@@ -121,8 +121,8 @@ class CompanionContract(unittest.TestCase):
         readme = (SKILL.parents[1] / "README.md").read_text(encoding="utf-8")
         minimum = re.search(r'(?m)^  cli_min_version: "(\d+\.\d+\.\d+)"$', entry)
         self.assertIsNotNone(minimum)
-        self.assertGreaterEqual(tuple(map(int, minimum[1].split("."))), (0, 1, 15),
-                                "hosted source covers require the new CLI")
+        self.assertGreaterEqual(tuple(map(int, minimum[1].split("."))), (0, 1, 17),
+                                "3D model registration receipts require CLI 0.1.17")
         self.assertIn(f"CLI {minimum[1]} 或更新版本", entry)
         self.assertIn(f"最低 CLI 版本为 {minimum[1]}。", track)
         self.assertIn(f"CLI {minimum[1]} 或更新版本", readme)
