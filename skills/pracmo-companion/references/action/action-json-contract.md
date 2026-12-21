@@ -2,7 +2,7 @@
 
 Skill 保存本类型的新私有练法时，按[投稿预填资料](../publication-metadata.md)补齐 `publicationMetadata` 的适合谁、分类及标签；封面可选。不改变 API 对旧客户端的兼容性。
 
-顶层只允许 `schemaVersion`、`clientRequestId`、`action`。版本固定为 `pracmo-track-action@v1`。
+顶层只允许 `schemaVersion`、`clientRequestId`、`action`，有模型时另加 `modelReceipts`。版本固定为 `pracmo-track-action@v1`。
 
 `clientRequestId` 长 8–64，只使用字母、数字、点、下划线、短横线，首字符为字母或数字。同一内容重试保持不变。
 
@@ -42,7 +42,7 @@ done
 
 `followPlan.levels` 至少有 1 个练阶。Server 按提交时的账号权益校验每份计划的上限，非会员最多 30 阶，有效会员最多 300 阶。若返回 `data.reason=follow_level_count`，以 `data.limit` 为准。`membershipUpgradeHelps` 为 `true` 时，告知用户开通会员后的上限 `membershipLimit`，或请用户确认如何缩减计划。
 
-私人跟练的 3D 模型先按[私人模型](../explore/workflow.md#私人模型)核对授权与登记回执。模型块写在对应练阶的 `contentBlocks` 中。仅填写回执中的版本、1 至 80 字的标题及可选说明，说明最多 500 字。模型不写入图片清单，不得携带密钥或下载地址。含模型的行动禁止分享或投稿。
+私人跟练的 3D 模型先按[私人模型](../explore/workflow.md#私人模型)核对授权与登记回执。模型块写在对应练阶的 `contentBlocks` 中。仅填写回执中的版本、1 至 80 字的标题及可选说明，说明最多 500 字。模型不写入图片清单，不得携带密钥或下载地址。在请求顶层附上按版本索引的 `modelReceipts`。禁止私人分享。作者可另行投稿，审核通过后公开。
 
 ```json
 {"blockType":"model_3d","config":{"assetVersionId":"VERSION_FROM_RECEIPT","_content":{"title":"机械键盘"}}}

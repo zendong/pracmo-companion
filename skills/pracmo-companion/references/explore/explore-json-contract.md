@@ -104,7 +104,7 @@ Skill 保存本类型的新私有练法时，按[投稿预填资料](../publicat
 
 | 类型 | 写入字段与用途 |
 | --- | --- |
-| `model_3d` | 最多 3 个。使用 `title` 与 `config.assetVersionId`，可附 `caption`。版本取自同账号上传回执，32 位小写十六进制。禁止内联密钥、网址、账户名单和包内容。仅供私人见闻。 |
+| `model_3d` | 最多 3 个。使用 `title` 与 `config.assetVersionId`，可附 `caption`。版本取自同账号上传回执，32 位小写十六进制。禁止内联密钥、网址、账户名单和包内容。在创建请求顶层附上按版本索引的 `modelReceipts`。禁止私人分享，作者可另行投稿，审核通过后公开。 |
 | `text` | `text` 使用 Markdown，适合独立解释、示例、观察提示。 |
 | `link` | `url`、可选 `title`、`caption`。链接原站或更多读物。 |
 | `image` | `url` 指向可直接读取的 HTTPS 图像，可选 `caption`。有外部图片时说明作者及许可。 |

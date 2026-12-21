@@ -2,7 +2,7 @@
 
 Skill 保存本类型的新私有练法时，按[投稿预填资料](../publication-metadata.md)补齐 `publicationMetadata` 的适合谁、分类及标签；封面可选。不改变 API 对旧客户端的兼容性。
 
-顶层只允许 `schemaVersion`、`clientRequestId`、`checklist`。版本固定为 `pracmo-track-checklist@v1`。
+顶层只允许 `schemaVersion`、`clientRequestId`、`checklist`，有模型时另加 `modelReceipts`。版本固定为 `pracmo-track-checklist@v1`。
 
 `clientRequestId` 长 8–64，只使用字母、数字、点、下划线、短横线，首字符为字母或数字。同一内容重试保持不变。
 
@@ -19,7 +19,7 @@ Skill 保存本类型的新私有练法时，按[投稿预填资料](../publicat
 | `model_3d` | `title`、`config.assetVersionId` | 标题 1 至 80 字，说明 `caption` 最多 200 字，禁止附带密钥或地址 |
 | `link` | `url` | 必须是带 host 的绝对 HTTPS URL；可选 `title`（不超过 200 个字符） |
 
-私人清单的模型先按[私人模型](../explore/workflow.md#私人模型)登记，按原顺序放入对应核对项的 `blocks`。仅使用版本回执，不写入图片清单。含模型的清单禁止分享或投稿。
+私人清单的模型先按[私人模型](../explore/workflow.md#私人模型)登记，按原顺序放入对应核对项的 `blocks`。仅使用版本回执，不写入图片清单。在请求顶层附上按版本索引的 `modelReceipts`。禁止私人分享。作者可另行投稿，审核通过后公开。
 
 ```json
 {"blockType":"model_3d","payload":{"title":"机械键盘","config":{"assetVersionId":"VERSION_FROM_RECEIPT"}}}

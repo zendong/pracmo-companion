@@ -129,18 +129,18 @@ pracmocli --env prod --base https://apis.pracmo.com/open/v1 --agent "$AGENT_ID" 
 
 ## 私人模型
 
-仅用于用户明确要求提交到自己账号的私人见闻、跟练或清单。含模型的内容禁止分享或投稿。跟练与清单沿用各自的甲程和写入确认流程，使用下方同一条命令登记模型。拿到版本回执后分别按[跟练格式](../action/action-json-contract.md)或[清单格式](../checklist/checklist-json-contract.md)组装，不需要创建见闻或见闻集。只有写入见闻时才执行下方的见闻创建流程。
+仅用于用户明确要求提交到自己账号的私人见闻、跟练或清单。禁止私人分享。作者可另行在 App 投稿，审核通过后才允许其他账号公开体验。此处只执行私人收录。跟练与清单沿用各自的甲程和写入确认流程，使用下方同一条命令登记模型。拿到版本回执后分别按[跟练格式](../action/action-json-contract.md)或[清单格式](../checklist/checklist-json-contract.md)组装，不需要创建见闻或见闻集。只有写入见闻时才执行下方的见闻创建流程。
 
-写入见闻时沿用上面的授权、甲程选择、见闻集列表和写入确认规则。先确认目标集可写、允许公开预览图，且无意分享或公开投稿。含模型的集合无法公开。用户没有指定归属且存在多个候选时询问，禁止擅建甲程或改投默认集。
+写入见闻时沿用上面的授权、甲程选择、见闻集列表和写入确认规则。先确认目标集可写、允许公开预览图，不生成私人分享链接。用户没有指定归属且存在多个候选时询问，禁止擅建甲程或改投默认集。
 
 使用同一台机器上的已打包目录 `MODEL_DIR`，其中包含 `model.pm3d` 和 `poster.jpg`。CLI 自行读取本机受保护的密钥记录。不要打印、转贴、让用户在聊天提供密钥，或把密钥放进命令行、草稿、附件和公共存储。只有原始 GLB、HTML、下载链接、缺密钥或无权限时停止，说明缺少的条件。禁止改传明文或改用普通链接。
 
 ```bash
 pracmocli --env prod --base https://apis.pracmo.com/open/v1 --agent "$AGENT_ID" explores upload-model "$TRACK_ID" "$MODEL_DIR" --dry-run
-pracmocli --env prod --base https://apis.pracmo.com/open/v1 --agent "$AGENT_ID" explores upload-model "$TRACK_ID" "$MODEL_DIR"
+(umask 077 && pracmocli --env prod --base https://apis.pracmo.com/open/v1 --agent "$AGENT_ID" explores upload-model "$TRACK_ID" "$MODEL_DIR" > "$PRIVATE_WORKDIR/model-upload.json")
 ```
 
-核对正式回执和预检的 `assetVersionId`、`sizeBytes` 完全一致。上传结果未知只重试同一包。登记成功还没有创建见闻。用同一账号、同一甲程、已确认的 `collectionId`，按[请求合同](explore-json-contract.md)构造 `authored` 草稿，按阅读顺序放观察提示及以下块。替换占位符。
+使用权限为 0700 的本地临时目录 `PRIVATE_WORKDIR`。由脚本读取回执，禁止把完整回执、草稿或下载密钥发到聊天。核对正式回执和预检的 `assetVersionId`、`sizeBytes` 完全一致。在见闻、跟练或清单创建请求的顶层，与 `clientRequestId` 同级，加入 `"modelReceipts":{"VERSION_FROM_RECEIPT":"MODEL_RECEIPT"}`。用实际的 assetVersionId 和 modelReceipt 替换占位符。多包逐一登记并按版本合并。块内只引用版本，禁止手写 modelAsset 或 modelSeal。写入前使用带回执的文件重新预检。回执和草稿文件权限 0600，用完删除。上传结果未知只重试同一包。登记成功还没有创建见闻。用同一账号、同一甲程、已确认的 `collectionId`，按[请求合同](explore-json-contract.md)构造 `authored` 草稿，按阅读顺序放观察提示及以下块。替换占位符。
 
 ```json
 {"type":"model_3d","title":"机械键盘","config":{"assetVersionId":"VERSION_FROM_RECEIPT"}}
