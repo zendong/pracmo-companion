@@ -56,6 +56,8 @@ pracmocli --env prod --base https://apis.pracmo.com/open/v1 --agent "$AGENT_ID" 
 
 创建并保存**私有**练习册、行动、清单或具名见闻集时，按[投稿预填资料](references/publication-metadata.md)预检并随同一请求写入适合谁、分类、标签，创建后回读；不等公开投稿才补。分类从同一环境的当期目录选；取不到有效分类时照预填指南处理，不伪造。封面可选。用户明确要求生图且当前环境有能力时优先生图；其余模板优先，但 Agent 可按内容[自由设计](references/practice-cover.md#自由设计不需要模板-id)。封面统一压缩、预览，经用户授权后用 CLI 上传并回读。
 
+同一见闻集中的见闻有先后要求时，按建议观看顺序[逐条串行提交](references/explore/workflow.md#顺序提交)，禁止并发。相邻两条见闻的提交间隔必须大于 1 秒，用提交时间表达建议观看顺序。
+
 **B 站见闻的提交门槛：** 自主选材只收录点赞数严格大于 1000 的视频，同时记录收藏数。核对同一 BV 的真实 UP 主，写入 `sourceMetadata.author`。有已核实的原站 HTTPS 封面时写入 `sourceMetadata.coverUrl`。正式收录用 `explores add --require-cover`，允许复用同一 BV 已托管的封面。作者无法核实或 CLI 无法取得托管封面时，暂不提交该条。优先用 `pracmocli explores subtitles` 读取同一分 P 的原站字幕。有可读且可保存的完整字幕时，按[字幕正文规则](references/explore/workflow.md#读取-b-站字幕并生成正文块)将正文逐字写入视频下方的文字块，最多 50,000 个 Unicode 字符。完整合集整体通过精选检查时，用同一 UP 主的上传版本按原讲次收录。单条和批量收录均适用。
 
 1. 查询、建议与草案只读。创建练习册、上传图片、准备资料或正式提交均须有相应的实际创建授权。

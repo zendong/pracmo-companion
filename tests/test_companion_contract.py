@@ -194,6 +194,20 @@ class CompanionContract(unittest.TestCase):
         self.assertIn('"schemaVersion": "pracmo-track-explore@v1"', contract)
         self.assertIn('"contentMode": "source_import"', contract)
 
+    def test_ordered_explores_are_submitted_serially(self):
+        reference = SKILL / "references" / "explore"
+        entry = (SKILL / "SKILL.md").read_text(encoding="utf-8")
+        workflow = (reference / "workflow.md").read_text(encoding="utf-8")
+        curation = (reference / "curation.md").read_text(encoding="utf-8")
+        for guide in (entry, curation):
+            self.assertIn("workflow.md#顺序提交", guide)
+        section = workflow.split("## 顺序提交\n", 1)[1].split("\n## ", 1)[0]
+        for guide in (entry, section):
+            for rule in ("建议观看顺序", "禁止并发", "大于 1 秒"):
+                self.assertIn(rule, guide)
+        for rule in ("explores get", "sleep 2", "暂停后续提交", "无需额外等待"):
+            self.assertIn(rule, section)
+
     def test_bilibili_preview_metadata_is_a_submit_gate(self):
         reference = SKILL / "references" / "explore"
         for path in (SKILL / "SKILL.md", reference / "workflow.md", reference / "explore-json-contract.md"):
