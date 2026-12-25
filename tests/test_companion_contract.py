@@ -115,6 +115,23 @@ class CompanionContract(unittest.TestCase):
                         continue
                     self.assertTrue(command.startswith(AGENT_CLI), command)
 
+    def test_checklist_presentation_and_readback(self):
+        folder = SKILL / "references" / "checklist"
+        workflow = (folder / "workflow.md").read_text()
+        contract = (folder / "checklist-json-contract.md").read_text()
+        examples = [json.loads(raw)["checklist"] for raw in
+                    re.findall(r"```json\n(.*?)\n```", contract.split("## 可离线校验的样例")[1], re.S)]
+        self.assertEqual({c["layout"] for c in examples}, {"illustrated", "ranked", "route"})
+        self.assertEqual({c["usageMode"] for c in examples}, {"once", "repeatable"})
+        route = next(c["items"] for c in examples if c["layout"] == "route")
+        self.assertEqual([item["sortOrder"] for item in route], [1000, 2000, 3000])
+        self.assertEqual([item["groupOrder"] for item in route], [1, 1, 2])
+        self.assertIn("video_embed", contract)
+        for field in ("layout", "usageMode", "items[].blocks"):
+            self.assertIn(field, workflow.split("## 回读与恢复")[1])
+        self.assertIn("--dry-run", workflow)
+        self.assertNotIn("不是一次性任务", workflow)
+
     def test_default_cli_install_with_compatible_minimum(self):
         entry = (SKILL / "SKILL.md").read_text(encoding="utf-8")
         track = (SKILL / "references" / "track-reading.md").read_text(encoding="utf-8")

@@ -1,6 +1,6 @@
 # 练成 / Pracmo Skills
 
-国内用户可以通过 **练成搭子（`pracmo-companion`）** 查询甲程目标、阶段与进展，整理公开来源为私人见闻集，并添加练习册、练习、行动和清单。各工作流共用宿主自己的 Agent 授权。
+国内用户可以通过 **练成搭子（`pracmo-companion`）** 查询甲程目标、阶段与进展，整理公开来源为私人见闻集，并添加练习册、练习、行动和清单。清单支持图文、榜单、路线，按需分组并选择一次性或可重复。各工作流共用宿主自己的 Agent 授权。
 
 ## 安装
 
@@ -12,7 +12,7 @@ npx skills add https://github.com/zendong/pracmo-companion --skill pracmo-compan
 ```
 
 练成搭子通过 `pracmocli` 完成认证、读取甲程和练习册、创建内容与图片流水线
-（压缩、校验、OSS 直传、最终化）。搭子需要 CLI 0.1.17 或更新版本。常规 CLI 流程不依赖 Python，可选封面模块有独立的渲染和压缩依赖。
+（压缩、校验、OSS 直传、最终化）。搭子需要 CLI 0.1.18 或更新版本。常规 CLI 流程不依赖 Python，可选封面模块有独立的渲染和压缩依赖。
 
 ```bash
 npm install -g @pracmo/pracmo-cli --registry=https://registry.npmjs.org/
