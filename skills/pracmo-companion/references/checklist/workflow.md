@@ -126,6 +126,8 @@ pracmocli --env prod --base https://apis.pracmo.com/open/v1 --agent "$AGENT_ID" 
 
 ## 图片上传与最终化
 
+执行[配图上传与回读](../image-storage.md)。新配图须来自本次练成 OSS 最终化回执。即使第三方图片是有效 HTTPS 且能通过结构校验，也不能直接提交。仅备稿时停在本地，缺授权或缺回执时不提交。
+
 reviewed 校验通过后运行：
 
 ```bash
@@ -147,6 +149,8 @@ pracmocli --env prod --base https://apis.pracmo.com/open/v1 --agent "$AGENT_ID" 
 ```
 
 创建失败或超时后重用同一份 `checklist.json`；不要重新最终化、改变 URL 或请求 ID。`checklist-images.finalized.json` 是续传台账，不得发送给清单 API。
+
+普通清单条目图片用原回执 URL，从私有清单进入公开快照及导入副本时均保留原路径。不要替换 `material/` 前缀，不要将条目图当成投稿封面或加签私有文件。提交前按创作稿的条目与块位置核对每张图。创建后按同一位置比对读回的 `payload.url`，不同就记录差异，不重复创建。
 
 ## 创建
 

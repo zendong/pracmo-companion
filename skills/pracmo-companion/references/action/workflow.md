@@ -146,6 +146,8 @@ pracmocli --env prod --base https://apis.pracmo.com/open/v1 --agent "$AGENT_ID" 
 
 ## 图片上传与最终化
 
+执行[配图上传与回读](../image-storage.md)。新配图须来自本次练成 OSS 最终化回执。即使第三方图片是有效 HTTPS 且能通过结构校验，也不能直接提交。仅备稿时停在本地，缺授权或缺回执时不提交。
+
 reviewed 校验通过后运行：
 
 ```bash

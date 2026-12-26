@@ -15,7 +15,7 @@ Skill 保存本类型的新私有练法时，按[投稿预填资料](../publicat
 | blockType | payload 必填 | 说明 |
 |-----------|--------------|------|
 | `text` | `text`（不超过 2000 个字符） | 判断标准或口径说明 |
-| `image` | `url` | 创作阶段为 `asset://<assetId>`，最终请求必须是带 host 的绝对 HTTPS URL；可选 `caption`（不超过 200 个字符） |
+| `image` | `url` | 创作阶段为 `asset://<assetId>`，正式提交使用[练成 OSS 回执](../image-storage.md)中的绝对 HTTPS URL；可选 `caption`（不超过 200 个字符） |
 | `video_embed` | `url`、`config.videoSource`、`config.videoId` | 原站 HTTPS 作品页，国内清单支持 `bilibili` 和 `douyin`。使用对应 BV 号或抖音视频数字 ID。可选 `config.videoPage`、`config.title` 和 `config.coverUrl` |
 | `model_3d` | `title`、`config.assetVersionId` | 标题 1 至 80 字，说明 `caption` 最多 200 字，禁止附带密钥或地址 |
 | `link` | `url` | 必须是带 host 的绝对 HTTPS URL；可选 `title`（不超过 200 个字符） |

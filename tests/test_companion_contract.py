@@ -55,6 +55,21 @@ class CompanionContract(unittest.TestCase):
                 self.assertIn("clientRequestId", text)
                 self.assertTrue((workflow.parent / f"{kind}-json-contract.md").is_file())
 
+    def test_authored_images_require_verified_oss_receipts(self):
+        policy = SKILL / "references/image-storage.md"
+        self.assertIn("references/image-storage.md", (SKILL / "SKILL.md").read_text())
+        for kind in ("exercise", "action", "checklist"):
+            with self.subTest(kind=kind):
+                flow = (SKILL / "references" / kind / "workflow.md").read_text()
+                self.assertIn("../image-storage.md", flow)
+                self.assertIn("images finalize", flow)
+        for field in ("asset://", "upload.downloadVerified", "upload.sha256",
+                      "upload.objectKey", "upload.url", "practice-assets/",
+                      "public/checklist/", "不自动投稿"):
+            self.assertIn(field, policy.read_text())
+        cases = json.loads((SKILL / "evals/evals.json").read_text())["evals"]
+        self.assertTrue(any("downloadVerified" in case["expected_output"] for case in cases))
+
     def test_action_creation_handoff_requires_user_to_review_and_resume(self):
         entry = (SKILL / "SKILL.md").read_text(encoding="utf-8")
         for instruction in ("任何类型的行动确认创建成功后", "用户可见的答复", "不要替用户恢复"):
