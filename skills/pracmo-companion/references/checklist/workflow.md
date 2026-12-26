@@ -101,7 +101,7 @@ pracmocli --env prod --base https://apis.pracmo.com/open/v1 --agent "$AGENT_ID" 
   "$DRAFT_DIR"/checklist.authoring.json
 ```
 
-压缩会清除旧 `review`。必须打开 `reviewed/assets/` 中的实际文件重新检查，并把实际 SHA-256 写入 `review.reviewedSha256`。
+压缩后保留 CLI 生成的字段，重新打开实际成品，逐图审阅并填写 `review`。
 
 ## 图片与一致性硬门禁
 
@@ -126,7 +126,7 @@ pracmocli --env prod --base https://apis.pracmo.com/open/v1 --agent "$AGENT_ID" 
 
 ## 图片上传与最终化
 
-执行[配图上传与回读](../image-storage.md)。新配图须来自本次练成 OSS 最终化回执。即使第三方图片是有效 HTTPS 且能通过结构校验，也不能直接提交。仅备稿时停在本地，缺授权或缺回执时不提交。
+按[配图流程](../image-storage.md)确认授权并审阅成品。
 
 reviewed 校验通过后运行：
 
@@ -140,17 +140,15 @@ pracmocli --env prod --base https://apis.pracmo.com/open/v1 --agent "$AGENT_ID" 
 pracmocli --env prod --base https://apis.pracmo.com/open/v1 --agent "$AGENT_ID" images validate --stage finalized --type checklist "$DRAFT_DIR"/checklist.json
 ```
 
-最终化使用 `clientRequestId + assetId + reviewedSha256` 构造确定性键，上传到本人 `practiceAssets` 前缀，重新下载比较哈希，再把 `asset://` 替换为 HTTPS `payload.url`。CLI 内置全部能力，无需 Python/Pillow/oss2 依赖，不得绕过最终化命令。
-
 无 image block 的清单跳过压缩、审阅与最终化：直接写 `output/<slug>/checklist.json`（不经过 `checklist.authoring.json`），用同一命令校验通过后即可创建：
 
 ```bash
 pracmocli --env prod --base https://apis.pracmo.com/open/v1 --agent "$AGENT_ID" images validate --stage finalized --type checklist "$DRAFT_DIR"/checklist.json
 ```
 
-创建失败或超时后重用同一份 `checklist.json`；不要重新最终化、改变 URL 或请求 ID。`checklist-images.finalized.json` 是续传台账，不得发送给清单 API。
+创建结果未知时先按[恢复表](../read-back-and-recovery.md#按命令结果恢复)对账。保留原请求和同目录的图片记录，不重新上传。
 
-普通清单条目图片用原回执 URL，从私有清单进入公开快照及导入副本时均保留原路径。不要替换 `material/` 前缀，不要将条目图当成投稿封面或加签私有文件。提交前按创作稿的条目与块位置核对每张图。创建后按同一位置比对读回的 `payload.url`，不同就记录差异，不重复创建。
+创建后按条目和块位置核对图片。若保存结果有差异，记录对应条目并复查，不重复创建。
 
 ## 创建
 

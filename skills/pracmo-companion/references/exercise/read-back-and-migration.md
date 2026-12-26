@@ -14,7 +14,7 @@ pracmocli --env prod --base https://apis.pracmo.com/open/v1 --agent "$AGENT_ID" 
 ## 国内账号之间重提
 
 - 在目标账号下重新确认甲程和练习册，使用目标账号返回的真实 ID。为这次提交使用新 `clientRequestId`。只有恢复同账号、同目标的同一请求时才复用原 ID 与原 JSON。
-- 将图片重新最终化到目标账号的 `practiceAssets` 前缀。恢复旧 manifest 时补齐真实的 `sourceType`，可选值为 `primary`、`official`、`standard`、`peer_reviewed`、`reputable_secondary`。
+- 切换到目标账号后，重新按配图流程处理图片。恢复旧 manifest 时补齐真实的 `sourceType`，可选值为 `primary`、`official`、`standard`、`peer_reviewed`、`reputable_secondary`。
 - 源字节不变时可复用已审阅素材。重传前核对 SHA-256，在 `assets[].review.notes` 记录复核并更新 `reviewedAt`，继续按图片合同校验。
 - 公开详情仅提供预览，缺少完整答案和解析。重新提交历史内容时，以有权限的 finalized 源包或完整审阅记录为准。
 

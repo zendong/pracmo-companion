@@ -39,11 +39,25 @@ pracmocli --env prod --base https://apis.pracmo.com/open/v1 --agent "$AGENT_ID" 
 
 ## 更新已有对象
 
-按甲程目录确认唯一目标，取真实对象 ID。类型为 `workbook`、`action`、`checklist` 或 `explore-collection`。先回读现有资料。
+按甲程目录确认唯一目标，取真实对象 ID。先回读现有资料，再决定是否更新。
+
+| 对象 | `KIND` | `SOURCE_ID` |
+| --- | --- | --- |
+| 练习册 | `workbook` | 练习册的 `collectionId` |
+| 行动 | `action` | `actionId` |
+| 清单 | `checklist` | `checklistId` |
+| 见闻集 | `explore-collection` | 见闻集的 `collectionId` |
+
+`categories` 只传类型。下列 `patch.json` 是本地修改文件，只有明确修改或经核对需要补缺时才运行两条 `update`。
 
 ```bash
 pracmocli --env prod --base https://apis.pracmo.com/open/v1 --agent "$AGENT_ID" publication-metadata get "$TRACK_ID" "$KIND" "$SOURCE_ID"
 pracmocli --env prod --base https://apis.pracmo.com/open/v1 --agent "$AGENT_ID" publication-metadata update "$TRACK_ID" "$KIND" "$SOURCE_ID" patch.json --dry-run
+```
+
+试跑成功且已获写入授权后，执行一次。
+
+```bash
 pracmocli --env prod --base https://apis.pracmo.com/open/v1 --agent "$AGENT_ID" publication-metadata update "$TRACK_ID" "$KIND" "$SOURCE_ID" patch.json
 ```
 

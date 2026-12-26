@@ -60,7 +60,9 @@ python3 scripts/cover/asset.py inspect /tmp/pracmo-cover/review.png
 
 ## 经授权上传并回读
 
-**生图同意不等于上传授权；只有用户明确允许该成品作为可公读封面上传，才运行下列命令。** 使用固定的国内生产地址、同一 `AGENT_ID` 及稳定的封面请求 ID。不要读取或打印凭据，不自行调用 OSS、上传到第三方或拼 URL。
+`REVIEWED_IMAGE`、`REVIEWED_SHA256` 分别取已审阅成品检查结果中的 `file`、`sha256`。`COVER_REQUEST_ID` 为该次封面操作单独生成的稳定请求 ID，格式同创建请求。
+
+**生图同意不等于上传授权；只有用户明确允许该成品作为可公读封面上传，才运行下列命令。** 使用固定的国内生产地址、同一 `AGENT_ID` 及稳定的封面请求 ID。不要读取或打印凭据，只用指定命令上传。
 
 ```sh
 python3 scripts/cover/asset.py upload "$REVIEWED_IMAGE" \
@@ -70,6 +72,6 @@ python3 scripts/cover/asset.py upload "$REVIEWED_IMAGE" \
 # --replace "$TRACK_ID" "$KIND" "$SOURCE_ID"
 ```
 
-- 新建：模块委托 `pracmocli images upload-cover`。只接受 `downloadVerified: true` 和不带签名参数的 HTTPS 封面 URL，再原样写入 [投稿预填资料](publication-metadata.md) 的 `publicationMetadata.coverUrl`；按各类型协议放正确位置并在创建后回读。
+- 新建：模块委托 `pracmocli images upload-cover`。成功后将返回的封面地址原样写入 [投稿预填资料](publication-metadata.md) 的 `publicationMetadata.coverUrl`；按各类型协议放正确位置并在创建后回读。
 - 换图：模块委托 `pracmocli publication-metadata replace-cover`，CLI 先查目标，再上传、保存并回读校验 URL；这个命令已写入对象，不重复 PATCH。
 - 任一步失败不写伪 URL、短期链接或本地路径，不触发公开投稿。超时保留实际已审字节、SHA、Agent、环境和原封面请求 ID；先核对目标和回执，只重试未确认步骤且复用同一 ID。封面不是必须且用户允许时，可先保存无封面草稿；其余字段不受影响。

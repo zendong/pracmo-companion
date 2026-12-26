@@ -1,0 +1,45 @@
+{
+  "schemaVersion": "pracmo-track-action@v1",
+  "clientRequestId": "example-follow-along",
+  "action": {
+    "title": "两天练习朗读",
+    "description": "每天完成一段朗读后打卡。",
+    "timezone": "Asia/Shanghai",
+    "startDate": "2027-01-01",
+    "deadlineLocalTime": "20:30",
+    "completionMode": "one_tap",
+    "scheduleType": "daily",
+    "contentMode": "follow_along",
+    "followPlan": {
+      "afterCompletionPolicy": "end_action",
+      "levels": [
+        {
+          "title": "第一天，练停顿",
+          "contentBlocks": [
+            {
+              "blockType": "text",
+              "textContent": "朗读一段自己写的文字，在句号处停一拍。完成一遍后打卡。"
+            }
+          ]
+        },
+        {
+          "title": "第二天，练重音",
+          "contentBlocks": [
+            {
+              "blockType": "text",
+              "textContent": "读昨天的文字，每句选择一个关键词重读。完成一遍后打卡。"
+            }
+          ]
+        }
+      ]
+    },
+    "publicationMetadata": {
+      "audience": "想练习朗读节奏的人",
+      "category": "skill",
+      "tags": [
+        "朗读",
+        "表达"
+      ]
+    }
+  }
+}

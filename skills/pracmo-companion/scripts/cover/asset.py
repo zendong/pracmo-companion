@@ -74,7 +74,7 @@ def inspect(path):
 def safe_url(url):
     if not isinstance(url,str): return False
     u=urlsplit(url)
-    return u.scheme=='https' and bool(u.hostname) and not (u.username or u.password or '?' in url or '#' in url) and '/publication-cover/' in u.path
+    return u.scheme=='https' and bool(u.hostname) and not (u.username or u.password or '?' in url or '#' in url) and bool(u.path.strip('/'))
 
 def submit(path, cfg):
     if not cfg.allow_public_read: raise ValueError('未获用户授权公读上传，不调用 CLI')
@@ -106,12 +106,8 @@ def submit(path, cfg):
         if cfg.replace:
             url=receipt['data']['publicationMetadata']['coverUrl']
         else:
-            if receipt['downloadVerified'] is not True: raise ValueError('未通过匿名回读')
             url=receipt['url']
-        if not safe_url(url) or not re.fullmatch(
-            r'/material/[1-9][0-9]*/practice-assets/'
-            + hashlib.sha256(cfg.request_id.encode('utf-8')).hexdigest()
-            + r'/publication-cover/'+cfg.reviewed_sha256+r'-cover\.(png|jpg|webp)',urlsplit(url).path):
+        if not safe_url(url):
             raise ValueError('回执 URL 不符合封面约定')
     except (ValueError,KeyError,TypeError) as e:
         raise ValueError(f'没有可写入的封面 URL：{e}') from None

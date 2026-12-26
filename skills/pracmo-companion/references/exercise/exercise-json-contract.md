@@ -12,20 +12,15 @@
 
 `concept` 是包含非空 `name` 或 `conceptId` 的对象，不是字符串。单选和判断恰好一个正确 option，多选至少两个正确 option；这些题型的每个 option 都必须包含 `content`、布尔值 `isCorrect` 和非空 `explanation`。简答题必须有且只有一个参考答案 option：`content` 为可判定的参考答案，`isCorrect` 为 `true`，`explanation` 为评分要点、成立边界和常见遗漏。总题数 3–100。
 
-Server 以 API Key 账号为 owner 保存练习；创建接口暂不接受公开/分享参数，后续公开可走公开内容流程。
-
 ## 目的地合同
 
-- 查询练习册：`GET /open/v1/learning-tracks/:trackId/exercise-collections`
-- 创建练习册：`POST /open/v1/learning-tracks/:trackId/exercise-collections`
-- 查询练习册创建回执：`GET /open/v1/learning-tracks/:trackId/exercise-collections/requests/:clientRequestId`
-- 创建成品练习：`POST /open/v1/learning-tracks/:trackId/exercises`
+练习册用 `collections list` 查询，创建前用 `validate collection` 校验。名称 1–30 个字符，不能用系统保留名，描述最多 300 个字符。用 `collections create` 新建，使用返回的 `collectionId` 写入练习。练习通过 `exercises add` 单独创建。两个请求各用独立的 `clientRequestId`。
 
-Skill 保存本类型的新私有练法时，按[投稿预填资料](../publication-metadata.md)补齐 `publicationMetadata` 的适合谁、分类及标签；封面可选。不改变 API 对旧客户端的兼容性。
+Skill 保存本类型的新私有练法时，按[投稿预填资料](../publication-metadata.md)补齐 `publicationMetadata` 的适合谁、分类及标签；封面可选。
 
 新建练习册时记录稳定的 `clientRequestId`。同一请求 ID 对不同名称、描述或投稿预填资料返回冲突。使用原负载重放时返回原册当前信息。`collections list` 按可用练习组和可作答题提供册级计数。
 
-最终练习请求的 `exercise.collectionId` 必须与已确认目的地一致。Server 对省略值保留旧客户端的默认册兼容，但本 skill 不得利用该兼容路径。成功响应的 `collection.collectionId` 是底层实际归属，必须回读核对。
+最终练习请求的 `exercise.collectionId` 必须与已确认目的地一致。成功响应的 `collection.collectionId` 是底层实际归属，必须回读核对。
 
 ## 学练来源
 

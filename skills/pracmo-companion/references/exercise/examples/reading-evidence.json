@@ -1,0 +1,60 @@
+{
+  "schemaVersion": "pracmo-track-exercise@v1",
+  "clientRequestId": "example-reading-evidence",
+  "exercise": {
+    "title": "读一句话，判断证据够不够",
+    "collectionId": "sample-workbook",
+    "userRequest": "区分文字明确陈述的事实和自行推断的结论",
+    "difficultyLevel": 2,
+    "questions": [
+      {
+        "questionType": "short_answer",
+        "questionContent": "公告写着“周六上午图书馆闭馆”。请直接摘录闭馆时段。",
+        "concept": {
+          "name": "区分原文与推断"
+        },
+        "testableClaim": "能定位原文的时间范围。",
+        "bloomLevel": 1,
+        "options": [
+          {
+            "content": "周六上午。",
+            "isCorrect": true,
+            "explanation": "需同时保留星期和时段，写成周六全天扩大了范围。"
+          }
+        ]
+      },
+      {
+        "questionType": "short_answer",
+        "questionContent": "公告只写了“周六上午图书馆闭馆”。为什么不能确定下午一定开放？",
+        "concept": {
+          "name": "区分原文与推断"
+        },
+        "testableClaim": "能解释证据缺失的边界。",
+        "bloomLevel": 2,
+        "options": [
+          {
+            "content": "公告没有说明下午的安排。",
+            "isCorrect": true,
+            "explanation": "要指出下午的信息缺失。仅凭上午闭馆无法推断下午开放或继续闭馆。"
+          }
+        ]
+      },
+      {
+        "questionType": "short_answer",
+        "questionContent": "另一张通知写着“阅览室今天暂停使用”。同学说今天不能还书。你会问服务台什么问题来核实？",
+        "concept": {
+          "name": "区分原文与推断"
+        },
+        "testableClaim": "能针对未经证实的推断提出核实问题。",
+        "bloomLevel": 3,
+        "options": [
+          {
+            "content": "今天还书服务是否照常？",
+            "isCorrect": true,
+            "explanation": "问到还书服务是否可用即可。仅询问阅览室关闭原因没有核实还书条件。"
+          }
+        ]
+      }
+    ]
+  }
+}

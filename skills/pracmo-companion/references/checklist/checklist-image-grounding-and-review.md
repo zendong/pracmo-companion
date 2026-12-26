@@ -65,10 +65,9 @@
   "itemConsistencyVerified": true,
   "mobileReadabilityVerified": true,
   "misleadingCueChecked": true,
-  "reviewedSha256": "压缩后文件的 64 位小写 SHA-256",
   "reviewedAt": "ISO-8601",
   "notes": "具体记录物品位置、关系、安全条件与清单项一致性核对结果"
 }
 ```
 
-不得为了通过脚本虚填 true。图片变化后 SHA 会失配，必须重新审阅。
+不得为了通过脚本虚填 true。图片变化后必须重新压缩，必须重新审阅。

@@ -1,6 +1,6 @@
 # 甲程行动 JSON 合同
 
-Skill 保存本类型的新私有练法时，按[投稿预填资料](../publication-metadata.md)补齐 `publicationMetadata` 的适合谁、分类及标签；封面可选。不改变 API 对旧客户端的兼容性。
+Skill 保存本类型的新私有练法时，按[投稿预填资料](../publication-metadata.md)补齐 `publicationMetadata` 的适合谁、分类及标签；封面可选。
 
 顶层只允许 `schemaVersion`、`clientRequestId`、`action`，有模型时另加 `modelReceipts`。版本固定为 `pracmo-track-action@v1`。
 
@@ -8,7 +8,13 @@ Skill 保存本类型的新私有练法时，按[投稿预填资料](../publicat
 
 行动通用必填：`title`、`scheduleType`、`timezone`、`startDate`、`deadlineLocalTime`、`completionMode`。`scheduleType` 为 `daily / weekdays / weekly_quota / once`；日期为 `YYYY-MM-DD`，本地截止时间为 `HH:mm`。
 
-内容模式：`self_directed` 不带生成配置或跟练计划；`puki_generated` 带 `generatedContentConfig`；`follow_along` 带 `followPlan`。具体组合必须符合 Server Action 校验。
+内容模式：`self_directed` 不带生成配置或跟练计划；`puki_generated` 带 `generatedContentConfig`；`follow_along` 带 `followPlan`。`timezone` 使用用户确认的 IANA 时区，例如 `Asia/Shanghai`。标题 1–100 个字符，说明最多 500 个字符。
+
+| `contentMode` | `completionMode` | 需要的内容 |
+| --- | --- | --- |
+| `self_directed` | `one_tap` 直接打卡、`text` 文字记录、`rich_media` 图文记录 | 省略生成配置和跟练计划 |
+| `puki_generated` | `one_tap` | 只附 `generatedContentConfig` |
+| `follow_along` | `one_tap` | 只附 `followPlan`。完成最后一阶后，`afterCompletionPolicy` 取 `continue_last_level` 继续最后一阶或 `end_action` 结束行动 |
 
 ## 排期与提醒
 
@@ -28,11 +34,11 @@ Skill 保存本类型的新私有练法时，按[投稿预填资料](../publicat
 
 ## 可执行例子
 
-从 Skill 根目录执行下面的本地校验。三个示例覆盖[工作日写作](examples/weekdays-writing.json)、[小璞轻阅读](examples/puki-reading.json)和[小璞快问答](examples/puki-quick-qa.json)，最后一个同时演示每周配额排期。
+从 Skill 根目录执行下面的本地校验。示例覆盖[工作日写作](examples/weekdays-writing.json)、[小璞轻阅读](examples/puki-reading.json)和[小璞快问答](examples/puki-quick-qa.json)，快问答同时演示每周配额排期。另有[两阶跟练](examples/follow-along.json)示例。
 
 ```bash
 for file in references/action/examples/*.json; do
-  pracmocli validate action "$file" --stage finalized || break
+  pracmocli validate action "$file" --stage finalized || exit 1
 done
 ```
 

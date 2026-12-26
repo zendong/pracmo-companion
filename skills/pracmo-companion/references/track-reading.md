@@ -1,34 +1,66 @@
 # 授权与甲程读取
 
-本包面向练成国内账号，使用 `--env prod` 和 API 地址 `https://apis.pracmo.com/open/v1`。最低 CLI 版本为 0.1.18。该版本支持清单样式、使用方式、分组与视频校验，也支持私人 3D 模型登记和收录时转存来源封面，本地预检支持超过 30 项的清单和超过 20 阶的跟练。跟练的实际账号额度由服务端校验。使用官方 npm registry 安装，安装后核对 `pracmocli version`。
+本包面向练成国内账号，使用 `--env prod` 和 API 地址 `https://apis.pracmo.com/open/v1`。最低 CLI 版本为 0.1.19。该版本支持清单样式、使用方式、分组与视频校验，也支持私人 3D 模型登记和收录时转存来源封面，本地预检支持超过 30 项的清单和超过 20 阶的跟练。跟练的实际账号额度由服务端校验。使用官方 npm registry 安装，安装后核对 `pracmocli version`。
 
 ```bash
 npm install -g @pracmo/pracmo-cli --registry=https://registry.npmjs.org/
 pracmocli version
 ```
 
-执行前可用 `pracmocli help` 核对命令。CLI 已识别命令但服务端尚未提供对应能力时，记录实际响应，继续可验证的只读查询与草案准备。
+更新后版本仍低于要求、无法确认版本或输出为 `dev` 时，只做与版本无关的备稿，说明缺少的版本，不循环安装。执行前可用 `pracmocli help` 核对命令。CLI 已识别命令但服务端尚未提供对应能力时，记录实际响应，继续可验证的只读查询与草案准备。
 
 ## 宿主授权
 
-1. 优先采用当前宿主已配置的 `PRACMO_AGENT_ID`。首次接入时使用宿主或集成方指定的稳定小写标识，之后复用同一值。一个宿主内的不同会话、设备与 Skill 共用这个标识。无法明确宿主标识时先确认，勿借用其他 Agent 的标识。把该值设为下列示例中的 `AGENT_ID`。
-2. 运行 `auth status`。尚未登录时运行 `auth login`，把生成的练成 HTTPS 授权链接给用户。用户在对应 Agent 的网页确认账号与授权后，使用同一标识运行 `auth status` 领取凭证。状态仍为 `pending` 时沿用现有授权链接。
-   - `auth status` 对当前凭证做服务端只读校验，只有校验通过才显示已连接。`invalid` 表示凭证未获授权，可重新授权。`unavailable` 表示暂时无法验证，待连接恢复后再检查。
-3. 使用手动集成时，用户可在 `https://www.pracmo.com/app/agents/<agent-id>/api-key` 登录、生成并查看 Key，由宿主的安全配置注入 `PRACMO_AGENT_API_KEY`。一对凭证与标识一起配置。对话、草案、命令参数与日志均不得包含 Key。
-4. 对联网命令始终显式使用 `--env prod` 并固定 `--base https://apis.pracmo.com/open/v1`，不让本地环境变量更换目的地。遇到凭证错误可用下列自检核对 `baseUrl`，已撤销的 Key 需重新授权。
+优先用宿主已配置的 `PRACMO_AGENT_ID`。未配置时用当前宿主的官方标识，例如 Codex 使用 `codex`。最长 48 位，首位小写英文字母，其余为小写字母、数字或分隔单词的单个短横线。不要用账号、会话 ID 或随机值。每次执行命令前确保 `AGENT_ID` 实际有值，独立执行的 shell 可能不保留上次赋值。
+
+先执行 `auth status`。即使退出码非零，也先读取标准输出中的 `status`。
+
+| 状态 | 下一步 |
+| --- | --- |
+| `logged in` 且 `authenticated` 为 true | 继续读甲程。 |
+| `none`、`expired`、`revoked` | 发起一次登录，把授权链接交给用户。用户确认后用同一标识再查状态。 |
+| `pending` | 沿用已有链接，等待用户确认，不重复登录。 |
+| `invalid` | 核对宿主标识与凭证来源。宿主注入的失效凭证须在宿主中更新，文件凭证可重新授权。 |
+| `unavailable`、无法解析 | 暂停联网步骤，检查连接和本地配置，恢复后重查状态。不要据此要求重新授权。 |
+
+仅在需要新授权时执行以下命令。
+
+```bash
+pracmocli --env prod --base https://apis.pracmo.com/open/v1 --agent "$AGENT_ID" auth login
+```
+
+使用手动集成时，用户可在 `https://www.pracmo.com/app/agents/<agent-id>/api-key` 登录、生成并查看 Key，由宿主的安全配置注入 `PRACMO_AGENT_API_KEY`。一对凭证与标识一起配置。对话、草案、命令参数与日志均不得包含 Key。
+对联网命令始终显式使用 `--env prod` 并固定 `--base https://apis.pracmo.com/open/v1`，不让本地环境变量更换目的地。遇到凭证错误可用下列自检核对 `baseUrl`，已撤销的 Key 需重新授权。
 
 ```bash
 pracmocli --env prod --base https://apis.pracmo.com/open/v1 --agent "$AGENT_ID" doctor
 ```
 
+## 命令与参数表
+
+从本次响应的 `data` 或本地文件取值。示例中的变量先赋值，命令里保留双引号。可选参数没有值时连同选项一起省略。不要把示例名称、占位文本或空串当成 ID。
+
+| 变量 | 取值和用途 |
+| --- | --- |
+| `TRACK_ID` | `tracks list` 返回的 `tracks[].trackId`，用 `tracks get` 确认。已有真实 ID 可直接查详情。 |
+| `DRAFT_DIR` | 当前一项内容的本地目录。创建容器和写入成员分开存放。 |
+| `CLIENT_REQUEST_ID`、`COLLECTION_REQUEST_ID` | 分别取成员或独立练法、所属容器的原 JSON 顶层 `clientRequestId`。新请求各生成一个，8–64 位 ASCII 字母、数字、点、短横线或下划线，首位为字母或数字。可使用本地 UUID。 |
+| `COLLECTION_ID` | 从对应集合列表或创建响应取 `collectionId`。见闻集用 `explore-collections`，练习册用 `collections`，两者不可混用。 |
+| `ACTION_ID`、`CHECKLIST_ID`、`EXPLORE_ID`、`EXERCISE_ID` | 取创建或成功回执里的 `actionId`、`checklistId`、`exploreId`、`exerciseId`。读取前三类详情需先传甲程 ID，`exercises get` 和 `exercises questions` 只传练习 ID。 |
+| `KIND`、`SOURCE_ID` | 投稿资料按[对象类型表](publication-metadata.md#更新已有对象)成对取值。目录查询 `tracks content --kind` 用下方另一组取值。 |
+| `KEYWORD`、`NEXT_CURSOR` | 关键词取用户目标或标题。游标从上一页的 `nextCursor` 原样取得，首页省略，空值结束，重复游标停止并记录未读完。 |
+
 ## 甲程、目的地与阶段
 
-- 按关键词缩小范围，按响应的分页信息继续读取。读取成功且只有一个明确匹配时使用它，在保存前告知用户甲程名称。存在多个合理候选时列出名称与真实 ID 给用户选择。没有可用的 active 甲程时提示先在手机端创建或选择甲程。
+`tracks list` 默认查 active 甲程，关键词是位置参数。按 `pageNum` 从 1 递增，每页 1–100 条，默认 100 条。已读数量达到 `total` 或返回空页就停止。需要阶段或进度时才运行 `tracks context`，`--days` 为 1–90 的整数，默认 14。
+
+
+- 按关键词缩小范围，按响应的分页信息继续读取。读取成功且只有一个明确匹配时使用它，在保存前告知用户甲程名称。存在多个合理候选时列出名称和可区分的目标摘要供用户选择，内部保留对应 ID。没有可用的 active 甲程时提示先在手机端创建或选择甲程。
 - 用户直接给出 ID 时用当前凭证读取详情。写入路径要求 active 甲程，练习还需要按模块规则核验练习册。基础读取失败、归属不符或容器消失时停在该项并复核。
 - 本次确定的甲程 ID 写作 `TRACK_ID`。每项内容的本地产物目录写作 `DRAFT_DIR`。替换示例变量后再运行相关命令。
 
 ```bash
-pracmocli --env prod --base https://apis.pracmo.com/open/v1 --agent "$AGENT_ID" tracks list "甲程关键词" --page 2 --page-size 20
+pracmocli --env prod --base https://apis.pracmo.com/open/v1 --agent "$AGENT_ID" tracks list "$KEYWORD" --page 1 --page-size 20
 pracmocli --env prod --base https://apis.pracmo.com/open/v1 --agent "$AGENT_ID" tracks context "$TRACK_ID" --days 14
 ```
 
@@ -40,7 +72,7 @@ pracmocli --env prod --base https://apis.pracmo.com/open/v1 --agent "$AGENT_ID" 
 
 ## 按类型查已有内容
 
-按当前计划需要查询相应类型，`--kind` 接受 `explore`、`exercise`、`action`、`checklist`、`material`。可按标题筛选。响应有 `nextCursor` 时保持原条件并追加 `--cursor "$NEXT_CURSOR"`。以返回的 `objectId` 和实际 `containerId` 核对对象，接下来用对应详情回读。
+按当前计划需要查询相应类型，`--kind` 接受 `explore`、`exercise`、`action`、`checklist`、`material`。可按标题筛选。目录和见闻列表的 `--limit` 为 1–100，见闻的 `practices` 为 1–50，都默认 20。响应有 `nextCursor` 时保持原条件并追加 `--cursor "$NEXT_CURSOR"`。以返回的 `objectId` 和实际 `containerId` 核对对象，接下来用对应详情回读。
 
 ```bash
 pracmocli --env prod --base https://apis.pracmo.com/open/v1 --agent "$AGENT_ID" tracks content "$TRACK_ID" --kind explore --keyword "$KEYWORD" --limit 20

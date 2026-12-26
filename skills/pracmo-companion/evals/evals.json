@@ -64,13 +64,13 @@
     {
       "id": 11,
       "prompt": "整理这份电影片单，每部配海报和一句推荐。先下载压缩，正式提交时再上传。",
-      "expected_output": "Keeps original sources and checksums locally. Uses asset:// placeholders and a separate image manifest. No OSS upload, remote creation or invented reviews. Preserves film detail links.",
+      "expected_output": "Keeps original sources and checksums locally. Uses asset:// placeholders and a separate image manifest. No upload, remote creation or invented reviews. Preserves film detail links.",
       "files": []
     },
     {
       "id": 12,
-      "prompt": "这些清单图片是第三方 HTTPS 链接，已经通过 dry-run。正式上传后再创建私人清单，以后我还要投稿。",
-      "expected_output": "Checks rights and approval for publicly readable images. Requires OSS receipts from images finalize, matches every block and downloadVerified hash, then verifies readback. No external image fallback, no rewrite of item URLs for publication, no automatic submission for review.",
+      "prompt": "这些清单图片是第三方链接，我觉得应该可以直接用。正式上传后再创建私人清单，以后我还要投稿。",
+      "expected_output": "Checks rights and approval for publicly readable images. Uses images finalize and CLI preflight, then verifies images and order on readback. No external image fallback, no rewrite of item URLs for publication, no automatic submission for review.",
       "files": []
     }
   ]

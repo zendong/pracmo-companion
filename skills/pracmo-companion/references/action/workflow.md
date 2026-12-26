@@ -121,7 +121,7 @@ pracmocli --env prod --base https://apis.pracmo.com/open/v1 --agent "$AGENT_ID" 
   "$DRAFT_DIR"/action.authoring.json
 ```
 
-压缩会清除旧 `review`。必须打开 `reviewed/assets/` 中的实际文件重新检查，并把实际 SHA-256 写入 `review.reviewedSha256`。
+压缩后保留 CLI 生成的字段，重新打开实际成品，逐图审阅并填写 `review`。
 
 ## 动作与安全硬门禁
 
@@ -146,7 +146,7 @@ pracmocli --env prod --base https://apis.pracmo.com/open/v1 --agent "$AGENT_ID" 
 
 ## 图片上传与最终化
 
-执行[配图上传与回读](../image-storage.md)。新配图须来自本次练成 OSS 最终化回执。即使第三方图片是有效 HTTPS 且能通过结构校验，也不能直接提交。仅备稿时停在本地，缺授权或缺回执时不提交。
+按[配图流程](../image-storage.md)确认授权并审阅成品。
 
 reviewed 校验通过后运行：
 
@@ -160,21 +160,25 @@ pracmocli --env prod --base https://apis.pracmo.com/open/v1 --agent "$AGENT_ID" 
 pracmocli --env prod --base https://apis.pracmo.com/open/v1 --agent "$AGENT_ID" images validate --stage finalized --type action "$DRAFT_DIR"/action.json
 ```
 
-最终化使用 `clientRequestId + assetId + reviewedSha256` 构造确定性 `practiceAssets` key，上传后重新下载比较哈希，再将 `asset://` 替换为 HTTPS `mediaUrl`。CLI 内置全部能力，无需 Python/Pillow/oss2 依赖，不得绕过最终化命令。
-
 无 image block 的行动跳过压缩、审阅与最终化：直接写 `output/<slug>/action.json`（不经过 `action.authoring.json`），用同一命令校验通过后即可创建：
 
 ```bash
 pracmocli --env prod --base https://apis.pracmo.com/open/v1 --agent "$AGENT_ID" images validate --stage finalized --type action "$DRAFT_DIR"/action.json
 ```
 
-创建失败或超时后重用同一份 `action.json`；不要重新最终化、改变 URL 或请求 ID。`action-images.finalized.json` 是续传台账，不得发送给行动 API。
+创建结果未知时先按[恢复表](../read-back-and-recovery.md#按命令结果恢复)对账。保留原请求和同目录的图片记录，不重新上传。
 
 ## 创建
 
 🛑 创建前逐项确认：目标甲程来自本次会话刚读取的 active 列表、所有适用门禁已通过、用户已授权实际创建——任一不满足立即停止，不创建。
 
 用户要求实际创建、目标甲程明确且所有适用门禁通过时：
+
+```bash
+pracmocli --env prod --base https://apis.pracmo.com/open/v1 --agent "$AGENT_ID" actions add "$TRACK_ID" "$DRAFT_DIR"/action.json --dry-run
+```
+
+试跑成功且已获写入授权后，执行一次。
 
 ```bash
 pracmocli --env prod --base https://apis.pracmo.com/open/v1 --agent "$AGENT_ID" actions add "$TRACK_ID" "$DRAFT_DIR"/action.json

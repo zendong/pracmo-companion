@@ -1,6 +1,6 @@
 # 甲程清单 JSON 合同
 
-Skill 保存本类型的新私有练法时，按[投稿预填资料](../publication-metadata.md)补齐 `publicationMetadata` 的适合谁、分类及标签；封面可选。不改变 API 对旧客户端的兼容性。
+Skill 保存本类型的新私有练法时，按[投稿预填资料](../publication-metadata.md)补齐 `publicationMetadata` 的适合谁、分类及标签；封面可选。
 
 顶层只允许 `schemaVersion`、`clientRequestId`、`checklist`，有模型时另加 `modelReceipts`。版本固定为 `pracmo-track-checklist@v1`。
 
@@ -15,7 +15,7 @@ Skill 保存本类型的新私有练法时，按[投稿预填资料](../publicat
 | blockType | payload 必填 | 说明 |
 |-----------|--------------|------|
 | `text` | `text`（不超过 2000 个字符） | 判断标准或口径说明 |
-| `image` | `url` | 创作阶段为 `asset://<assetId>`，正式提交使用[练成 OSS 回执](../image-storage.md)中的绝对 HTTPS URL；可选 `caption`（不超过 200 个字符） |
+| `image` | `url` | 创作阶段为 `asset://<assetId>`，由 CLI 按[配图流程](../image-storage.md)生成最终图片地址；可选 `caption`（不超过 200 个字符） |
 | `video_embed` | `url`、`config.videoSource`、`config.videoId` | 原站 HTTPS 作品页，国内清单支持 `bilibili` 和 `douyin`。使用对应 BV 号或抖音视频数字 ID。可选 `config.videoPage`、`config.title` 和 `config.coverUrl` |
 | `model_3d` | `title`、`config.assetVersionId` | 标题 1 至 80 字，说明 `caption` 最多 200 字，禁止附带密钥或地址 |
 | `link` | `url` | 必须是带 host 的绝对 HTTPS URL；可选 `title`（不超过 200 个字符） |

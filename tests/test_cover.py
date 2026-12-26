@@ -1,13 +1,22 @@
-import argparse, hashlib, json, shutil, tempfile, unittest
+import argparse, json, shutil, tempfile, unittest
 from pathlib import Path
 from unittest.mock import patch
-from PIL import Image
+import sys
+
+try:
+    from PIL import Image
+except ModuleNotFoundError as exc:
+    raise unittest.SkipTest("Cover tests require Pillow") from exc
+
+COVER = Path(__file__).resolve().parents[1] / "skills" / "pracmo-companion" / "scripts" / "cover"
+sys.path.insert(0, str(COVER))
 from asset import compress, inspect, submit
 from render import art_data, render, write
+sys.path.pop(0)
 
 class CoverTests(unittest.TestCase):
     def test_templates_and_exports(self):
-        for p in sorted((Path(__file__).parent/'examples').glob('*.json')):
+        for p in sorted((COVER/'examples').glob('*.json')):
             d=json.loads(p.read_text(encoding='utf-8'))
             self.assertIn('viewBox="0 0 1080 1440"',render(d))
             if not shutil.which('inkscape'):
@@ -21,7 +30,7 @@ class CoverTests(unittest.TestCase):
 
     def test_cover_has_no_type_badges_or_decorative_numbering(self):
         from xml.etree import ElementTree
-        for p in sorted((Path(__file__).parent/'examples').glob('*.json')):
+        for p in sorted((COVER/'examples').glob('*.json')):
             d=json.loads(p.read_text())
             texts=[n.text for n in ElementTree.fromstring(render(d)).iter()
                    if n.tag.endswith('}text')]
@@ -35,7 +44,7 @@ class CoverTests(unittest.TestCase):
 
     def test_feature_local_art(self):
         with tempfile.TemporaryDirectory() as td:
-            d=json.loads((Path(__file__).parent/'examples/10-feature.json').read_text())
+            d=json.loads((COVER/'examples/10-feature.json').read_text())
             art=Path(td)/'art.png'
             Image.new('RGB',(920,510),'navy').save(art)
             txt=render(d,art_data(art))
@@ -84,14 +93,12 @@ class CoverTests(unittest.TestCase):
             with self.assertRaises(ValueError): submit(path,cfg)
             call.assert_not_called()
             cfg.reviewed_sha256=original
-            rid=hashlib.sha256(cfg.request_id.encode()).hexdigest()
-            url=f'https://cover.example.invalid/material/1/practice-assets/{rid}/publication-cover/{original}-cover.png'
+            url='https://cover.example.invalid/cover.png'
             call.return_value.returncode=0
-            call.return_value.stdout=json.dumps(dict(url=url,downloadVerified=False))
-            with self.assertRaises(ValueError): submit(path,cfg)
-            call.return_value.stdout=json.dumps(dict(url=url+'?sig=1',downloadVerified=True))
-            with self.assertRaises(ValueError): submit(path,cfg)
-            call.return_value.stdout=json.dumps(dict(url=url,downloadVerified=True))
+            for invalid in ('', 'http://example.invalid/img.png',url+'?sig=1'):
+                call.return_value.stdout=json.dumps(dict(url=invalid))
+                with self.assertRaises(ValueError): submit(path,cfg)
+            call.return_value.stdout=json.dumps(dict(url=url))
             self.assertEqual(submit(path,cfg)['coverUrl'],url)
             self.assertEqual(call.call_args.args[0][:9],['pracmocli','--env','prod','--base','https://apis.pracmo.com/open/v1','--agent','codex','images','upload-cover'])
             cfg.replace=['track','workbook','book']

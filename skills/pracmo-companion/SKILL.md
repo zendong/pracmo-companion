@@ -3,29 +3,34 @@ name: pracmo-companion
 description: "查询练成 App 的甲程目标、当前与关注阶段、近期进展和待续练习。把 B 站视频、公开网页、3D 模型包、资料或对话收集成私人见闻集与见闻，也可创建练习册、练习、行动以及图文、榜单、路线清单，更新私人对象的封面与投稿资料。用户说练成搭子、甲程学到哪、搜素材或链接存成见闻集、在练成里出题、加行动或清单时使用。"
 metadata:
   author: evertrain
-  version: "0.2.20"
-  cli_min_version: "0.1.18"
+  version: "0.2.21"
+  cli_min_version: "0.1.19"
 ---
 
 # 练成搭子
 
 围绕用户在练成 App 的存量甲程理解目标、接续已有内容，或按明确要求创建私人内容。用户显式调用本 Skill 或请求带有练成语境时才使用。普通的聊天出题、待办和旅行清单可以直接在对话内完成。
 
+## 先确定执行范围
+
+- **只做草稿**。直接读对应模块。用用户给的材料在本地制作和校验。无需查询账号时跳过授权，缺少真实目的地就标为待绑定，不造 ID、不上传、不创建。
+- **查询或保存**。先按下节核实账号和甲程。保存还要确定容器和写入范围，逐项预检。只有用户已授权的步骤才可执行。
+- **恢复之前的提交**。先找原请求和已取得的回执，按[恢复表](references/read-back-and-recovery.md#按命令结果恢复)处理。先查原结果，避免重复创建或重新上传。
+
 ## 连接与选择甲程
 
-先运行 `pracmocli version`，本 Skill 需要 CLI 0.1.18 或更新版本。缺少 CLI 或版本较低时按[授权与甲程读取](references/track-reading.md)更新。公开版只连接练成国内生产 API `https://apis.pracmo.com/open/v1`。认证、读取、写入与回读均将该地址显式传给 CLI，避免宿主覆盖。凭证由每位用户在自己的宿主授权。
+先运行 `pracmocli version`，本 Skill 需要 CLI 0.1.19 或更新版本。缺少 CLI 或版本较低时按[授权与甲程读取](references/track-reading.md)更新。公开版只连接练成国内生产 API `https://apis.pracmo.com/open/v1`。认证、读取、写入与回读均将该地址显式传给 CLI，避免宿主覆盖。凭证由每位用户在自己的宿主授权。
 
-按[授权与甲程读取](references/track-reading.md)确定宿主本身的稳定 `AGENT_ID`，后续读取、上传、提交与回读均使用同一个标识。
+按[授权与甲程读取](references/track-reading.md)确定宿主的稳定 `AGENT_ID`，后续命令始终复用。以下是分步命令，每步先读取结果再决定下一步。需要登录时按[宿主授权](references/track-reading.md#宿主授权)操作。
 
 ```bash
 pracmocli --env prod --base https://apis.pracmo.com/open/v1 --agent "$AGENT_ID" auth status
-pracmocli --env prod --base https://apis.pracmo.com/open/v1 --agent "$AGENT_ID" auth login
-pracmocli --env prod --base https://apis.pracmo.com/open/v1 --agent "$AGENT_ID" tracks list "甲程关键词"
+pracmocli --env prod --base https://apis.pracmo.com/open/v1 --agent "$AGENT_ID" tracks list
 pracmocli --env prod --base https://apis.pracmo.com/open/v1 --agent "$AGENT_ID" tracks get "$TRACK_ID"
 pracmocli --env prod --base https://apis.pracmo.com/open/v1 --agent "$AGENT_ID" tracks context "$TRACK_ID"
 ```
 
-只有需要授权时才运行 `auth login`。用户确认后运行 `auth status` 领取凭证。直接指定甲程 ID 时也须以当前账号读详情、校验归属，私人新建须使用 active 甲程。分页核对候选。多个合理匹配时让用户挑选，没有可用甲程时提示用户先在练成 App 创建。
+只有 `auth status` 返回 `authenticated: true` 才继续查询。选中后把真实 `trackId` 赋给 `TRACK_ID`。直接指定甲程 ID 时也须以当前账号读详情、校验归属，私人新建须使用 active 甲程。分页核对候选。多个合理匹配时让用户挑选，没有可用甲程时提示用户先在练成 App 创建。
 
 ## 先分清内容依据
 
@@ -54,7 +59,9 @@ pracmocli --env prod --base https://apis.pracmo.com/open/v1 --agent "$AGENT_ID" 
 
 ## 草案、提交和回执
 
-**新配图默认托管到练成自己的 OSS。** 练习、行动和清单正文图片按[配图上传与回读](references/image-storage.md)执行。外站图片地址只作取证，禁止直接作为正式配图提交。仅备稿时下载、压缩、记录来源，保留 `asset://` 占位，不上传。正式提交前核对授权、逐图审阅，经 CLI 最终化并逐项比对回执。只可使用允许公开读取的图片，即便当前内容仍是私有的。作品链接、视频嵌入、来源封面和投稿封面分别走原模块的规则。
+[命令与参数表](references/track-reading.md#命令与参数表)列出各类 ID 的来源。每项创建只用一个独立目录和请求 ID。先校验本地草案，有配图时再按授权处理图片。最终请求先用创建命令加 `--dry-run` 试跑，通过后去掉该参数只提交一次。试跑不会验证账号、远端额度或实际保存结果。若命令不支持试跑，使用模块指定的本地检查。
+
+练习、跟练、清单和手写见闻有配图时，按[配图流程](references/image-storage.md)处理。仅备稿时留在本地。上传前确认图片允许公开读取，即使作品本身是私有的。
 
 创建并保存**私有**练习册、行动、清单或具名见闻集时，按[投稿预填资料](references/publication-metadata.md)预检并随同一请求写入适合谁、分类、标签，创建后回读；不等公开投稿才补。分类从同一环境的当期目录选；取不到有效分类时照预填指南处理，不伪造。封面可选。用户明确要求生图且当前环境有能力时优先生图；其余模板优先，但 Agent 可按内容[自由设计](references/practice-cover.md#自由设计不需要模板-id)。封面统一压缩、预览，经用户授权后用 CLI 上传并回读。
 

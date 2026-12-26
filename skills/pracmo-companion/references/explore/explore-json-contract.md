@@ -14,7 +14,7 @@
 }
 ```
 
-`name` 最长 30 字，`description` 最长 300 字。封面统一按投稿预填合同写入 `publicationMetadata.coverUrl`，旧的顶层 `coverUrl` 也必须符合相同 OSS 路径规则。以响应中的 `collectionId` 继续。 `GET .../explore-collections/requests/:clientRequestId` 查询回执。集合内阅读目录使用 `GET .../explores?collectionId=...&keyword=...&limit=20&cursor=...`，其中标题筛选和游标可省略。
+`name` 最长 30 字，`description` 最长 300 字。封面统一按投稿预填合同写入 `publicationMetadata.coverUrl`，旧的顶层 `coverUrl` 也使用 CLI 验证的封面。以响应中的 `collectionId` 继续。 `GET .../explore-collections/requests/:clientRequestId` 查询回执。集合内阅读目录使用 `GET .../explores?collectionId=...&keyword=...&limit=20&cursor=...`，其中标题筛选和游标可省略。
 
 Skill 保存本类型的新私有练法时，按[投稿预填资料](../publication-metadata.md)补齐 `publicationMetadata` 的适合谁、分类及标签；封面可选。不改变 API 对旧客户端的兼容性。
 
@@ -100,14 +100,14 @@ Skill 保存本类型的新私有练法时，按[投稿预填资料](../publicat
 
 ## 手工见闻
 
-同一路径使用下列 `authored` 请求。手工块为平铺 JSON，每条见闻最多 50 块。链接、图片、封面等外部 URL 使用 HTTPS。
+同一路径使用下列 `authored` 请求。手工块为平铺 JSON，每条见闻最多 50 块。作品链接和来源封面使用 HTTPS。
 
 | 类型 | 写入字段与用途 |
 | --- | --- |
 | `model_3d` | 最多 3 个。使用 `title` 与 `config.assetVersionId`，可附 `caption`。版本取自同账号上传回执，32 位小写十六进制。禁止内联密钥、网址、账户名单和包内容。在创建请求顶层附上按版本索引的 `modelReceipts`。禁止私人分享，作者可另行投稿，审核通过后公开。 |
 | `text` | `text` 使用 Markdown，适合独立解释、示例、观察提示。 |
 | `link` | `url`、可选 `title`、`caption`。链接原站或更多读物。 |
-| `image` | `url` 指向可直接读取的 HTTPS 图像，可选 `caption`。有外部图片时说明作者及许可。 |
+| `image` | 创作稿的 `url` 使用 `asset://<assetId>`，可选 `caption`。按[手写见闻配图](workflow.md#手写见闻配图)生成正式文件。 |
 | `video_embed` | 收录单个视频优先使用来源导入。手工卡片只嵌入服务端允许且已核实身份的视频，使用 `url`、可选 `title`、`caption`、`durationSeconds` 和受支持的 `config`。B 站手工嵌入必须提供可核实的 `config.uploaderName`，候选封面放在 `config.coverUrl`，同样支持命中已有封面。 |
 | `reference` | `refType: "material"`、`refId` 为真实资料 ID 字符串、`revisionId` 为已回读的固定版本。文件须先通过宿主支持的资料入口保存。 |
 

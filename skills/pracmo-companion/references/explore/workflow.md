@@ -19,7 +19,17 @@ pracmocli --env prod --base https://apis.pracmo.com/open/v1 --agent "$AGENT_ID" 
 
 ```bash
 pracmocli --env prod --base https://apis.pracmo.com/open/v1 --agent "$AGENT_ID" explore-collections create "$TRACK_ID" "$DRAFT_DIR/collection.json" --dry-run
+```
+
+试跑成功且已获写入授权后，执行一次。
+
+```bash
 pracmocli --env prod --base https://apis.pracmo.com/open/v1 --agent "$AGENT_ID" explore-collections create "$TRACK_ID" "$DRAFT_DIR/collection.json"
+```
+
+创建结果未知时查原请求。
+
+```bash
 pracmocli --env prod --base https://apis.pracmo.com/open/v1 --agent "$AGENT_ID" explore-collections lookup "$TRACK_ID" "$COLLECTION_REQUEST_ID"
 ```
 
@@ -43,7 +53,7 @@ pracmocli --env prod --base https://apis.pracmo.com/open/v1 --agent "$AGENT_ID" 
 
 - 单条或批量提交的每条 B 站视频都要从原站公开视频详情核对真实 UP 主显示名和可取得的原站封面，须对应同一 BV。核对真实标题、规范 URL 和分 P；下载、登录受限等情况不要绕过。封面须为可访问的 HTTPS 原站图，不用搜索缩略图、占位图或其他视频封面，不用 UID 或猜测代替 UP 主。
 - 在最终 `source_import` JSON 中写入已核实的 `sourceMetadata.author`，将可取得的原站 HTTPS 候选填入 `sourceMetadata.coverUrl`。手工多源使用视频块的 `config.uploaderName` 和 `config.coverUrl`，不能用裸链接绕过检查。
-- B 站正式收录用 `explores add` 加 `--require-cover`。CLI 按作品先查自己的公开存储，命中可省略原图。缺图时 CLI 在本机下载、压缩并直传，无需宿主搬运图片。多视频严格模式逐块要求托管成功。只用可公开的来源图，排除私人、带授权签名或需要登录的图片。`--dry-run` 离线校验，无法判断远端命中。
+- B 站正式收录用 `explores add` 加 `--require-cover`。CLI 会复用或处理来源封面。多个视频须逐一成功。只用可公开的来源图，排除私人、带授权签名或需要登录的图片。`--dry-run` 离线校验，无法判断远端命中。
 - 新提交结果的 `coverStatuses` 按来源顺序返回 `reused` 或 `uploaded`。普通非严格提交还可能返回 `fallback`（原图链接）或 `missing`（无图）。已成功的请求直接回读原见闻，核对见闻 ID 和 `coverUrl`，不重复创建。
 - 缺作者、未取得托管封面或身份对不上时，该条标为「待补资料」，不提交，不依赖 App 补查；没有顺序依赖时不阻塞其余合格条目。只有用户委托选材时，才可在原范围内换为资料完整的候选。用户指定的原视频不擅自替换；无合格条目时不建空集。缺字幕本身不阻断，省略未核实的正文和时间点。
 - 回读先核对真实见闻 ID 和原站 URL。有可用的 App 详情或界面时，检查 `config.coverUrl`、`config.uploaderName`、学习所需分 P，以及列表实际封面。如果实际以外链保存，用自然语言说明。`explores get` 未返回播放器配置时，用自然语言说明待验证的展示效果，不重复创建。
@@ -57,11 +67,21 @@ pracmocli --env prod --base https://apis.pracmo.com/open/v1 --agent "$AGENT_ID" 
 
 ```bash
 pracmocli --env prod --base https://apis.pracmo.com/open/v1 --agent "$AGENT_ID" materials prepare "$DRAFT_DIR/material.json" --dry-run
+```
+
+试跑成功且已获写入授权后，执行一次。
+
+```bash
 pracmocli --env prod --base https://apis.pracmo.com/open/v1 --agent "$AGENT_ID" materials prepare "$DRAFT_DIR/material.json"
+```
+
+取得真实响应参数后回读。
+
+```bash
 pracmocli --env prod --base https://apis.pracmo.com/open/v1 --agent "$AGENT_ID" materials get "$MATERIAL_ID" --revision "$PREPARED_REVISION_ID"
 ```
 
-固定版本 ID 取 `data.preparedRevisionId`。以它和 `data.material.id` 构造见闻的 `materialRef`，并保持来源 URL 一致。
+`MATERIAL_ID` 取 `data.material.id`，`PREPARED_REVISION_ID` 取 `data.preparedRevisionId`。以它和 `data.material.id` 构造见闻的 `materialRef`，并保持来源 URL 一致。
 
 ## 读取 B 站字幕并生成正文块
 
@@ -79,6 +99,11 @@ pracmocli --env prod --base https://apis.pracmo.com/open/v1 --agent "$AGENT_ID" 
 
 ```bash
 pracmocli --env prod --base https://apis.pracmo.com/open/v1 --agent "$AGENT_ID" explores add "$TRACK_ID" "$DRAFT_DIR/explore.json" --require-source-body --require-cover --dry-run
+```
+
+试跑成功且已获写入授权后，执行一次。
+
+```bash
 pracmocli --env prod --base https://apis.pracmo.com/open/v1 --agent "$AGENT_ID" explores add "$TRACK_ID" "$DRAFT_DIR/explore.json" --require-source-body --require-cover
 ```
 
@@ -91,7 +116,17 @@ pracmocli --env prod --base https://apis.pracmo.com/open/v1 --agent "$AGENT_ID" 
 ```bash
 pracmocli --env prod --base https://apis.pracmo.com/open/v1 --agent "$AGENT_ID" explores get "$TRACK_ID" "$EXPLORE_ID"
 pracmocli --env prod --base https://apis.pracmo.com/open/v1 --agent "$AGENT_ID" explores update-body "$TRACK_ID" "$EXPLORE_ID" body.json --dry-run
+```
+
+试跑成功且已获写入授权后，执行一次。
+
+```bash
 pracmocli --env prod --base https://apis.pracmo.com/open/v1 --agent "$AGENT_ID" explores update-body "$TRACK_ID" "$EXPLORE_ID" body.json
+```
+
+取得真实响应参数后回读。
+
+```bash
 pracmocli --env prod --base https://apis.pracmo.com/open/v1 --agent "$AGENT_ID" explores get "$TRACK_ID" "$EXPLORE_ID"
 ```
 
@@ -105,6 +140,22 @@ pracmocli --env prod --base https://apis.pracmo.com/open/v1 --agent "$AGENT_ID" 
 
 当前见闻缺少必需资料、提交失败或结果未知时，暂停后续提交。按下节流程从第一条未确认的见闻恢复，避免跳过后补打乱顺序。
 
+## 手写见闻配图
+
+仅 `authored` 的正文图片块按[配图流程](../image-storage.md)处理。保留作品链接和视频地址，来源封面仍按上文处理。使用[图片清单和审阅字段](../checklist/checklist-image-grounding-and-review.md)，格式改为 `pracmo-explore-images@v1`，请求 ID 与见闻一致，按正文块位置核对图文对应关系。
+
+```bash
+pracmocli --env prod --base https://apis.pracmo.com/open/v1 --agent "$AGENT_ID" images compress explore.authoring.json --manifest explore-images.json -o reviewed/explore-images.json
+```
+
+打开压缩成品，如实记录审阅结果。仅备稿时停在本地。已获上传授权时，逐步执行以下命令，任一步失败就停止。后续用生成的 `explore.json` 提交。
+
+```bash
+pracmocli --env prod --base https://apis.pracmo.com/open/v1 --agent "$AGENT_ID" images validate --type explore --stage reviewed --manifest reviewed/explore-images.json explore.authoring.json
+pracmocli --env prod --base https://apis.pracmo.com/open/v1 --agent "$AGENT_ID" images finalize --type explore --manifest reviewed/explore-images.json -o explore.json explore.authoring.json
+pracmocli --env prod --base https://apis.pracmo.com/open/v1 --agent "$AGENT_ID" images validate --type explore --stage finalized explore.json
+```
+
 ## 提交、回读和恢复
 
 以下为通用命令。B 站见闻在两条 `explores add` 命令末尾都加 `--require-cover`，完整字幕同时加 `--require-source-body`。
@@ -113,14 +164,24 @@ pracmocli --env prod --base https://apis.pracmo.com/open/v1 --agent "$AGENT_ID" 
 
 ```bash
 pracmocli --env prod --base https://apis.pracmo.com/open/v1 --agent "$AGENT_ID" explores add "$TRACK_ID" "$DRAFT_DIR/explore.json" --dry-run
+```
+
+试跑成功且已获写入授权后，执行一次。
+
+```bash
 pracmocli --env prod --base https://apis.pracmo.com/open/v1 --agent "$AGENT_ID" explores add "$TRACK_ID" "$DRAFT_DIR/explore.json"
+```
+
+取得真实响应参数后回读。
+
+```bash
 pracmocli --env prod --base https://apis.pracmo.com/open/v1 --agent "$AGENT_ID" explores get "$TRACK_ID" "$EXPLORE_ID"
 ```
 
 对照 `trackId`、实际 `collectionId`、`exploreId`、标题、来源 URL、块顺序和引用的 `revisionId`。有字幕时也核对 `body` 文本与定稿相等。确认后按项记录结果，按[打开已保存的对象](../read-back-and-recovery.md#打开已保存的对象)交接标题和服务端返回的 `appOpenUrl` 或 `appDeepLink`。宿主无法打开时，给出「练成 App → 甲程详情 → 见闻集 → 目标集」。`lastOpenedAt` 只说明打开过，`readConfirmedAt` 表示用户主动确认看过当前版本。没有可信播放位置时保持未知。区分已保存、复用、失败与结果未知。
 
 ```bash
-pracmocli --env prod --base https://apis.pracmo.com/open/v1 --agent "$AGENT_ID" explores lookup "$TRACK_ID" "$REQUEST_ID"
+pracmocli --env prod --base https://apis.pracmo.com/open/v1 --agent "$AGENT_ID" explores lookup "$TRACK_ID" "$CLIENT_REQUEST_ID"
 ```
 
 - 结果未知时查回执。返回 `succeeded` 就用真实 ID 回读，返回 `not_found` 才用同一 ID 和完全相同的文件重试。返回 `gone` 记录已删除。
